@@ -2,1101 +2,611 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>我是秦始皇</title>
 <style>
 /* ===== 全局 ===== */
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { height: 100%; }
-body {
-  font-family: "Noto Serif SC", "SimSun", "STSong", Georgia, serif;
-  background: #120a04;
-  color: #d4c5a0;
-  display: flex; justify-content: center; align-items: center;
-  min-height: 100vh;
-  overflow-y: auto;
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:"Noto Serif SC","SimSun","STSong",Georgia,serif;
+  background:linear-gradient(170deg,#1a1008 0%,#241810 40%,#1e140c 100%);
+  color:#d4c5a0;
+  display:flex;justify-content:center;align-items:flex-start;
+  min-height:100vh;overflow-y:auto;padding:10px 0;
 }
-#app {
-  width: 100%; max-width: 880px;
-  padding: 20px;
-  position: relative;
+#app{
+  width:100%;max-width:880px;padding:16px;position:relative;
+  animation:fadeIn .5s ease;
 }
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
 
-/* ===== 通用组件 ===== */
-.card {
-  background: linear-gradient(135deg, #231408 0%, #1a0d04 100%);
-  border: 2px solid #6b4e1e;
-  border-radius: 10px;
-  padding: 18px;
-  box-shadow: 0 0 20px rgba(180,130,40,0.15), inset 0 1px 0 rgba(255,255,255,0.03);
+.card{
+  background:linear-gradient(160deg,#2d1e12 0%,#221408 100%);
+  border:1.5px solid #5a3e1a;border-radius:10px;padding:16px;
+  box-shadow:0 2px 16px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.03);
 }
-.card-gold {
-  border-color: #b8943e;
-  box-shadow: 0 0 24px rgba(184,148,62,0.2), inset 0 1px 0 rgba(255,255,255,0.04);
+.card-gold{
+  border-color:#a07828;
+  box-shadow:0 2px 20px rgba(160,120,40,.18),inset 0 1px 0 rgba(255,255,255,.05);
 }
-.btn {
-  display: inline-block; padding: 10px 24px;
-  font-family: inherit; font-size: 15px;
-  border: 2px solid #8b6914; border-radius: 6px;
-  background: linear-gradient(180deg, #3d2a0c 0%, #2a1a06 100%);
-  color: #e8d5a0; cursor: pointer;
-  transition: all 0.2s;
-  text-align: center;
+.btn{
+  display:inline-block;padding:10px 22px;font-family:inherit;font-size:14px;
+  border:1.5px solid #7a5814;border-radius:6px;
+  background:linear-gradient(180deg,#3d2a0c 0%,#2a1a06 100%);
+  color:#e8d5a0;cursor:pointer;transition:all .2s;text-align:center;
+  -webkit-tap-highlight-color:transparent;user-select:none;
 }
-.btn:hover { background: linear-gradient(180deg, #5a3e14 0%, #3d2a0c 100%); border-color: #b8943e; }
-.btn:active { transform: scale(0.97); }
-.btn-primary {
-  background: linear-gradient(180deg, #8b1a1a 0%, #5c0e0e 100%);
-  border-color: #c0392b; color: #f0d0c0;
+.btn:hover{background:linear-gradient(180deg,#5a3e14 0%,#3d2a0c 100%);border-color:#a07828}
+.btn:active{transform:scale(.96)}
+.btn-primary{
+  background:linear-gradient(180deg,#8b1a1a 0%,#5c0e0e 100%);
+  border-color:#c0392b;color:#f0d0c0
 }
-.btn-primary:hover { background: linear-gradient(180deg, #a82222 0%, #7a1414 100%); }
-.btn-disabled { opacity: 0.4; pointer-events: none; }
+.btn-primary:hover{background:linear-gradient(180deg,#a82222 0%,#7a1414 100%)}
+.btn-disabled{opacity:.4;pointer-events:none}
 
-.title {
-  font-size: 28px; font-weight: bold;
-  color: #e8c860; text-align: center;
-  letter-spacing: 0.15em;
-  text-shadow: 0 0 30px rgba(200,160,40,0.4);
-}
-.subtitle { font-size: 14px; color: #9a8b6a; text-align: center; margin-top: 4px; }
+.title{font-size:28px;font-weight:700;color:#e8c860;text-align:center;letter-spacing:.15em;text-shadow:0 0 30px rgba(200,160,40,.4)}
+.subtitle{font-size:13px;color:#9a8b6a;text-align:center;margin-top:4px}
 
-.label { font-size: 12px; color: #8a7a5a; text-transform: uppercase; letter-spacing: 1px; }
-.value { font-size: 22px; font-weight: bold; color: #e8d5a0; }
-.value-red { color: #e06050; }
-.value-green { color: #70c070; }
-
-.mb-12 { margin-bottom: 12px; }
-.mb-16 { margin-bottom: 16px; }
-.mb-20 { margin-bottom: 20px; }
+.value{font-size:20px;font-weight:700;color:#e8d5a0}
+.mb-8{margin-bottom:8px}.mb-12{margin-bottom:12px}.mb-16{margin-bottom:16px}.mb-20{margin-bottom:20px}
 
 /* ===== 开始界面 ===== */
-#start-screen { text-align: center; padding: 40px 0; }
-#start-screen .title { font-size: 42px; margin-bottom: 6px; }
-#start-screen .subtitle { font-size: 16px; margin-bottom: 30px; }
-#start-screen .input-group { margin-bottom: 20px; }
-#start-screen input {
-  padding: 12px 16px; font-size: 18px; font-family: inherit;
-  background: #1a0d04; border: 2px solid #6b4e1e; border-radius: 6px;
-  color: #e8d5a0; width: 260px; text-align: center;
-  outline: none; transition: border-color 0.2s;
+#start-screen{text-align:center;padding:30px 0}
+#start-screen .title{font-size:36px;margin-bottom:4px}
+#start-screen .subtitle{font-size:14px;margin-bottom:24px}
+#start-screen input{
+  padding:11px 14px;font-size:17px;font-family:inherit;
+  background:#1e1208;border:1.5px solid #5a3e1a;border-radius:6px;
+  color:#e8d5a0;width:240px;max-width:90%;text-align:center;
+  outline:none;transition:border-color .2s
 }
-#start-screen input:focus { border-color: #b8943e; }
-#start-screen .btn { min-width: 160px; font-size: 18px; padding: 12px 30px; }
+#start-screen input:focus{border-color:#a07828}
+#start-screen .btn{min-width:140px;font-size:16px;padding:11px 26px}
 
-#resume-list { margin-top: 30px; text-align: left; max-width: 500px; margin-left: auto; margin-right: auto; }
-#resume-list .resume-item {
-  display: flex; justify-content: space-between; align-items: center;
-  padding: 10px 14px; margin-bottom: 6px;
-  background: #1a0d04; border: 1px solid #3d2a0c; border-radius: 6px;
-  cursor: pointer; transition: border-color 0.2s;
+#resume-list{margin-top:24px;text-align:left;max-width:480px;margin-left:auto;margin-right:auto}
+.resume-item{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:9px 12px;margin-bottom:5px;
+  background:#1e1208;border:1px solid #3d2a0c;border-radius:6px;
+  cursor:pointer;transition:border-color .2s;font-size:14px;
+  -webkit-tap-highlight-color:transparent
 }
-#resume-list .resume-item:hover { border-color: #b8943e; }
-#resume-list .resume-name { font-size: 15px; }
-#resume-list .resume-time { font-size: 12px; color: #8a7a5a; }
+.resume-item:hover{border-color:#a07828}
+.resume-name{font-size:14px}
+.resume-time{font-size:11px;color:#8a7a5a}
+.resume-dead{opacity:.55;cursor:default}
+.resume-dead:hover{border-color:#3d2a0c}
 
 /* ===== 游戏主界面 ===== */
-#game-screen { display: none; }
-#top-bar {
-  display: flex; justify-content: space-between; align-items: center;
-  flex-wrap: wrap; gap: 8px;
+#game-screen{display:none;animation:fadeIn .4s ease}
+#top-bar{
+  display:flex;justify-content:space-between;align-items:center;
+  flex-wrap:wrap;gap:6px;font-size:13px
 }
-#top-bar .info-item { font-size: 14px; }
-#top-bar .info-item span { color: #e8c860; font-weight: bold; }
-#next-event-hint { font-size: 13px; color: #c08050; }
+#top-bar span{color:#e8c860;font-weight:700}
+#next-event-hint{font-size:12px;color:#c08050;width:100%;text-align:right;margin-top:2px}
 
-/* 属性面板 */
-#stats-panel { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-.stat-card { text-align: center; }
-.stat-card .stat-icon { font-size: 28px; margin-bottom: 4px; }
-.stat-card .stat-name { font-size: 13px; color: #8a7a5a; }
-.stat-bar-wrap { height: 6px; background: #2a1808; border-radius: 3px; margin-top: 6px; overflow: hidden; }
-.stat-bar-fill { height: 100%; border-radius: 3px; transition: width 0.4s ease; }
-.stat-bar-fill.s { background: linear-gradient(90deg, #5a9e5a, #70c070); }
-.stat-bar-fill.f { background: linear-gradient(90deg, #b8943e, #d4b860); }
-.stat-bar-fill.p { background: linear-gradient(90deg, #7a5aaa, #9a70d0); }
-.stat-bar-fill.m { background: linear-gradient(90deg, #c05050, #e06050); }
+#stats-panel{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat-card{text-align:center;padding:14px 8px}
+.stat-card .stat-name{font-size:12px;color:#8a7a5a;margin-bottom:4px}
+.stat-card .stat-val{font-size:20px;font-weight:700}
+.stat-bar-wrap{height:5px;background:#2a1808;border-radius:3px;margin-top:5px;overflow:hidden}
+.stat-bar-fill{height:100%;border-radius:3px;transition:width .35s ease}
+.bar-stable{background:linear-gradient(90deg,#4a8a4a,#6ab86a)}
+.bar-coin{background:linear-gradient(90deg,#a07828,#c8a840)}
+.bar-fame{background:linear-gradient(90deg,#6a4a9a,#9070c8)}
+.bar-army{background:linear-gradient(90deg,#b04040,#d85850)}
 
-/* 地图 */
-#map-panel { text-align: center; position: relative; }
-#map-panel svg { max-width: 100%; height: auto; }
-#map-panel .map-title { font-size: 13px; color: #8a7a5a; margin-bottom: 6px; }
-
-/* 敌国列表 */
-#enemy-list { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
-.enemy-tag {
-  padding: 4px 10px; font-size: 12px; border-radius: 4px;
-  background: #2a1a08; border: 1px solid #4a3010; color: #9a8b6a;
+#map-panel{text-align:center}
+#map-panel svg{max-width:100%;height:auto}
+#enemy-list{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:6px}
+.enemy-tag{
+  padding:3px 8px;font-size:11px;border-radius:4px;
+  background:#2a1a08;border:1px solid #4a3010;color:#9a8b6a
 }
-.enemy-tag .enemy-power { color: #e06050; margin-left: 4px; }
+.enemy-tag .enemy-power{margin-left:3px}
+.enemy-attack{border-color:#c05050!important;cursor:pointer}
+.enemy-attack:hover{border-color:#e06050}
 
-/* 操作面板 */
-#actions-panel { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
-.action-btn {
-  padding: 14px 8px; font-family: inherit; font-size: 13px;
-  background: linear-gradient(180deg, #2a1a08 0%, #1a0d04 100%);
-  border: 2px solid #4a3010; border-radius: 8px;
-  color: #d4c5a0; cursor: pointer;
-  transition: all 0.25s;
-  text-align: center;
+#actions-panel{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.action-btn{
+  padding:12px 6px;font-family:inherit;font-size:12px;
+  background:linear-gradient(180deg,#2a1a08 0%,#1a0d04 100%);
+  border:1.5px solid #4a3010;border-radius:8px;
+  color:#d4c5a0;cursor:pointer;transition:all .2s;
+  text-align:center;-webkit-tap-highlight-color:transparent
 }
-.action-btn:hover { border-color: #8b6914; background: linear-gradient(180deg, #3d2a0c 0%, #2a1a06 100%); }
-.action-btn .action-icon { font-size: 24px; display: block; margin-bottom: 4px; }
-.action-btn .action-name { font-weight: bold; font-size: 14px; }
-.action-btn .action-desc { font-size: 11px; color: #8a7a5a; margin-top: 2px; }
-.action-btn .action-effects { font-size: 10px; color: #6a8a5a; margin-top: 2px; }
+.action-btn:hover{border-color:#a07828;background:linear-gradient(180deg,#3d2a0c 0%,#2a1a06 100%)}
+.action-btn .act-name{font-weight:700;font-size:13px;display:block;margin-bottom:2px}
+.action-btn .act-eff{font-size:10px;color:#6a8a5a}
 
-/* 讨伐面板 */
-#war-panel { display: none; }
-#war-panel .war-header { font-size: 16px; color: #e06050; text-align: center; }
-#war-log { font-size: 12px; color: #8a7a5a; max-height: 120px; overflow-y: auto; }
-#war-log .war-entry { padding: 2px 0; border-bottom: 1px solid #2a1808; }
-#war-log .win { color: #70c070; }
-#war-log .lose { color: #e06050; }
+#war-panel{display:none}
+#war-panel .war-header{font-size:15px;color:#e06050;text-align:center;margin-bottom:6px}
+#war-log{font-size:11px;color:#8a7a5a;max-height:100px;overflow-y:auto}
+#war-log .war-win{color:#6ab86a}
+#war-log .war-lose{color:#e06050}
 
-/* 覆盖层 */
-.overlay {
-  display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-  background: rgba(0,0,0,0.75); z-index: 100;
-  justify-content: center; align-items: center;
+/* ===== 覆盖层弹窗 ===== */
+.overlay{
+  display:none;position:fixed;top:0;left:0;width:100%;height:100%;
+  background:rgba(0,0,0,.72);z-index:100;
+  justify-content:center;align-items:center;animation:fadeIn .2s ease
 }
-.overlay.active { display: flex; }
-.overlay .dialog {
-  max-width: 480px; width: 90%; padding: 28px;
-}
-.overlay .dialog-title { font-size: 20px; color: #e8c860; margin-bottom: 12px; }
-.overlay .dialog-body { font-size: 14px; line-height: 1.7; margin-bottom: 18px; }
-.overlay .dialog-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
-
-/* 战斗检定动画 */
-@keyframes roll-flash {
-  0% { background: rgba(200,150,50,0.3); }
-  100% { background: transparent; }
-}
-.roll-flash { animation: roll-flash 0.6s ease-out; }
+.overlay.active{display:flex}
+.overlay .dialog{max-width:460px;width:92%;padding:24px}
+.overlay .dialog-title{font-size:19px;color:#e8c860;margin-bottom:10px}
+.overlay .dialog-body{font-size:13px;line-height:1.7;margin-bottom:16px;color:#c8b898}
+.overlay .dialog-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 
 /* ===== 结局/排行榜 ===== */
-#end-screen { display: none; text-align: center; padding: 30px 0; }
-#end-screen .result-title { font-size: 36px; margin-bottom: 16px; }
-#end-screen .result-stats { font-size: 14px; line-height: 1.8; margin-bottom: 20px; }
+#end-screen{display:none;text-align:center;padding:24px 0;animation:fadeIn .4s ease}
+#end-screen .result-title{font-size:32px;margin-bottom:12px}
+#end-screen .result-stats{font-size:13px;line-height:1.8;margin-bottom:16px}
 
-#leaderboard-screen { display: none; }
-#leaderboard-screen table { width: 100%; border-collapse: collapse; font-size: 13px; }
-#leaderboard-screen th, #leaderboard-screen td { padding: 8px 10px; text-align: center; border-bottom: 1px solid #2a1808; }
-#leaderboard-screen th { color: #e8c860; font-weight: bold; border-bottom: 2px solid #6b4e1e; }
-#leaderboard-screen .rank-1 { color: #ffd700; }
-#leaderboard-screen .rank-2 { color: #c0c0c0; }
-#leaderboard-screen .rank-3 { color: #cd7f32; }
+#leaderboard-screen{display:none;animation:fadeIn .4s ease}
+#leaderboard-screen table{width:100%;border-collapse:collapse;font-size:12px}
+#leaderboard-screen th,#leaderboard-screen td{padding:7px 8px;text-align:center;border-bottom:1px solid #2a1808}
+#leaderboard-screen th{color:#e8c860;font-weight:700;border-bottom:2px solid #5a3e1a}
+.rank-1{color:#ffd700}.rank-2{color:#c0c0c0}.rank-3{color:#cd7f32}
 
-/* 响应式 */
-@media (max-width: 600px) {
-  #stats-panel { grid-template-columns: repeat(2, 1fr); }
-  #actions-panel { grid-template-columns: repeat(2, 1fr); }
-  #top-bar { font-size: 12px; }
+/* ===== 响应式 ===== */
+@media(max-width:640px){
+  #app{padding:8px}
+  .card{padding:10px;border-radius:8px}
+  #stats-panel{grid-template-columns:repeat(2,1fr);gap:6px}
+  .stat-card{padding:10px 4px}
+  .stat-card .stat-val{font-size:17px}
+  #actions-panel{grid-template-columns:repeat(2,1fr);gap:6px}
+  .action-btn{padding:10px 4px}
+  #top-bar{font-size:11px;gap:4px}
+  #start-screen .title{font-size:28px}
+  .title{font-size:22px}
+  .btn{padding:8px 16px;font-size:13px}
+}
+@media(max-width:400px){
+  #stats-panel{grid-template-columns:repeat(2,1fr)}
+  #actions-panel{grid-template-columns:repeat(2,1fr)}
+  #top-bar{flex-direction:column;align-items:flex-start}
 }
 </style>
 </head>
 <body>
 <div id="app">
 
-  <!-- ====== 开始界面 ====== -->
-  <div id="start-screen">
-    <div class="title">我是秦始皇</div>
-    <div class="subtitle">公元前方二百四十七年 · 秦王嬴政即位</div>
-    <div class="input-group">
-      <input type="text" id="name-input" placeholder="输入你的名号" maxlength="12" autocomplete="off">
-    </div>
-    <div>
-      <button class="btn btn-primary" onclick="Game.startNew()">开辟新局</button>
-    </div>
-    <div id="resume-list"></div>
-    <div style="margin-top:20px">
-      <button class="btn" onclick="Game.showLeaderboard()">天下英雄榜</button>
-    </div>
+<!-- ====== 开始界面 ====== -->
+<div id="start-screen">
+  <div class="title">我是秦始皇</div>
+  <div class="subtitle">公元前二四七年 · 秦王嬴政即位</div>
+  <div class="input-group">
+    <input type="text" id="name-input" placeholder="输入你的名号" maxlength="12" autocomplete="off">
+  </div>
+  <div><button class="btn btn-primary" onclick="Game.startNew()">开辟新局</button></div>
+  <div id="resume-list"></div>
+  <div style="margin-top:16px"><button class="btn" onclick="Game.showLeaderboard()">天下英雄榜</button></div>
+</div>
+
+<!-- ====== 游戏主界面 ====== -->
+<div id="game-screen">
+  <div class="card mb-8" id="top-bar">
+    <div>年龄 <span id="info-age">13</span></div>
+    <div>纪元 <span id="info-year">公元前247年</span></div>
+    <div><span id="info-month">1</span>月</div>
+    <div>回合 <span id="info-turn">0</span></div>
+    <div id="next-event-hint"></div>
   </div>
 
-  <!-- ====== 游戏主界面 ====== -->
-  <div id="game-screen">
-    <!-- 顶部年代栏 -->
-    <div class="card mb-12" id="top-bar">
-      <div class="info-item">年龄 <span id="info-age">13</span></div>
-      <div class="info-item">纪元 <span id="info-year">公元前247年</span></div>
-      <div class="info-item"><span id="info-month">1</span>月</div>
-      <div class="info-item">回合 <span id="info-turn">0</span></div>
-      <div id="next-event-hint"></div>
-    </div>
-
-    <!-- 属性面板 -->
-    <div id="stats-panel" class="mb-16">
-      <div class="card stat-card">
-        <div class="stat-name">国家稳定度</div>
-        <div class="value value-green" id="stat-S">60</div>
-        <div class="stat-bar-wrap"><div class="stat-bar-fill s" id="bar-S" style="width:60%"></div></div>
-      </div>
-      <div class="card stat-card">
-        <div class="stat-name">财政</div>
-        <div class="value" id="stat-F" style="color:#d4b860">50</div>
-        <div class="stat-bar-wrap"><div class="stat-bar-fill f" id="bar-F" style="width:50%"></div></div>
-      </div>
-      <div class="card stat-card">
-        <div class="stat-name">政治威望</div>
-        <div class="value" id="stat-P" style="color:#9a70d0">30</div>
-        <div class="stat-bar-wrap"><div class="stat-bar-fill p" id="bar-P" style="width:30%"></div></div>
-      </div>
-      <div class="card stat-card">
-        <div class="stat-name">兵力</div>
-        <div class="value value-red" id="stat-M">40</div>
-        <div class="stat-bar-wrap"><div class="stat-bar-fill m" id="bar-M" style="width:40%"></div></div>
-      </div>
-    </div>
-
-    <!-- 综合国力 -->
-    <div class="card mb-12" style="text-align:center">
-      <span style="font-size:14px;color:#8a7a5a">综合国力</span>
-      <span style="font-size:18px;font-weight:bold;color:#e8c860;margin-left:8px" id="combined-power">66</span>
-    </div>
-
-    <!-- 地图 -->
-    <div class="card mb-12" id="map-panel">
-      <div class="map-title">天下大势</div>
-      <svg viewBox="0 0 400 350" id="war-map" style="max-width:100%;height:auto"></svg>
-      <div id="enemy-list"></div>
-    </div>
-
-    <!-- 讨伐面板 -->
-    <div class="card mb-12" id="war-panel">
-      <div class="war-header" id="war-header">讨伐中</div>
-      <div id="war-log"></div>
-    </div>
-
-    <!-- 操作面板 -->
-    <div id="actions-panel"></div>
-
-    <div style="text-align:center;margin-top:12px">
-      <button class="btn" onclick="Game.saveGame()">保存进度</button>
-      <button class="btn" onclick="Game.quitGame()" style="margin-left:8px">返回主菜单</button>
-    </div>
+  <div id="stats-panel" class="mb-12">
+    <div class="card stat-card"><div class="stat-name">国家稳定度</div><div class="stat-val" style="color:#6ab86a" id="stat-稳定">45</div><div class="stat-bar-wrap"><div class="stat-bar-fill bar-stable" id="bar-稳定" style="width:45%"></div></div></div>
+    <div class="card stat-card"><div class="stat-name">财政</div><div class="stat-val" style="color:#c8a840" id="stat-财政">35</div><div class="stat-bar-wrap"><div class="stat-bar-fill bar-coin" id="bar-财政" style="width:35%"></div></div></div>
+    <div class="card stat-card"><div class="stat-name">政治威望</div><div class="stat-val" style="color:#9070c8" id="stat-威望">20</div><div class="stat-bar-wrap"><div class="stat-bar-fill bar-fame" id="bar-威望" style="width:20%"></div></div></div>
+    <div class="card stat-card"><div class="stat-name">兵力</div><div class="stat-val" style="color:#d85850" id="stat-兵力">30</div><div class="stat-bar-wrap"><div class="stat-bar-fill bar-army" id="bar-兵力" style="width:30%"></div></div></div>
   </div>
 
-  <!-- ====== 结局界面 ====== -->
-  <div id="end-screen">
-    <div class="result-title" id="result-title"></div>
-    <div class="result-stats" id="result-stats"></div>
-    <div id="result-ranking"></div>
-    <button class="btn btn-primary" onclick="Game.showLeaderboard()" style="margin-top:16px">天下英雄榜</button>
-    <button class="btn" onclick="Game.backToMenu()" style="margin-top:8px;margin-left:8px">返回主菜单</button>
+  <div class="card mb-8" style="text-align:center">
+    <span style="font-size:13px;color:#8a7a5a">综合国力</span>
+    <span style="font-size:17px;font-weight:700;color:#e8c860;margin-left:8px" id="combined-power">44</span>
   </div>
 
-  <!-- ====== 排行榜界面 ====== -->
-  <div id="leaderboard-screen">
-    <div class="title mb-12">天下英雄榜</div>
-    <div id="leaderboard-table"></div>
-    <div style="text-align:center;margin-top:16px">
-      <button class="btn" onclick="Game.backToMenu()">返回主菜单</button>
-    </div>
+  <div class="card mb-8" id="map-panel">
+    <div style="font-size:12px;color:#8a7a5a;margin-bottom:4px">天下大势</div>
+    <svg viewBox="0 0 400 350" id="war-map"></svg>
+    <div id="enemy-list"></div>
   </div>
 
-  <!-- ====== 弹窗覆盖层 ====== -->
-  <div class="overlay" id="overlay">
-    <div class="card card-gold dialog">
-      <div class="dialog-title" id="dialog-title"></div>
-      <div class="dialog-body" id="dialog-body"></div>
-      <div class="dialog-actions" id="dialog-actions"></div>
-    </div>
+  <div class="card mb-8" id="war-panel">
+    <div class="war-header" id="war-header"></div>
+    <div id="war-log"></div>
   </div>
+
+  <div id="actions-panel"></div>
+
+  <div style="text-align:center;margin-top:10px">
+    <button class="btn" onclick="Game.saveGame()">保存进度</button>
+    <button class="btn" onclick="Game.quitGame()" style="margin-left:6px">返回主菜单</button>
+  </div>
+</div>
+
+<!-- ====== 结局 ====== -->
+<div id="end-screen">
+  <div class="result-title" id="result-title"></div>
+  <div class="result-stats" id="result-stats"></div>
+  <div id="result-ranking"></div>
+  <button class="btn btn-primary" onclick="Game.showLeaderboard()" style="margin-top:12px">天下英雄榜</button>
+  <button class="btn" onclick="Game.backToMenu()" style="margin-top:6px;margin-left:6px">返回主菜单</button>
+</div>
+
+<!-- ====== 排行榜 ====== -->
+<div id="leaderboard-screen">
+  <div class="title mb-12">天下英雄榜</div>
+  <div id="leaderboard-table"></div>
+  <div style="text-align:center;margin-top:14px"><button class="btn" onclick="Game.backToMenu()">返回主菜单</button></div>
+</div>
+
+<!-- ====== 弹窗 ====== -->
+<div class="overlay" id="overlay">
+  <div class="card card-gold dialog">
+    <div class="dialog-title" id="dialog-title"></div>
+    <div class="dialog-body" id="dialog-body"></div>
+    <div class="dialog-actions" id="dialog-actions"></div>
+  </div>
+</div>
 
 </div>
 
 <script>
 // ============================================================
-// 《我是秦始皇》完整游戏逻辑
+// 《我是秦始皇》游戏逻辑 v2 — 高难度版
 // ============================================================
 
-// === localStorage 存储层 ===
-const LS_SAVES = 'qsh_saves';      // 进行中存档
-const LS_ARCHIVE = 'qsh_archive';  // 已结束存档
-
-function lsGet(key) { try { return JSON.parse(localStorage.getItem(key)); } catch(e) { return null; } }
-function lsSet(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
-
-function getSaves() { return lsGet(LS_SAVES) || []; }
-function setSaves(arr) { lsSet(LS_SAVES, arr); }
-function getArchive() { return lsGet(LS_ARCHIVE) || []; }
-function setArchive(arr) { lsSet(LS_ARCHIVE, arr); }
-
-// 保存进行中存档
-function upsertSave(save) {
-  const saves = getSaves();
-  const idx = saves.findIndex(s => s.id === save.id);
-  if (idx >= 0) saves[idx] = save;
-  else saves.push(save);
-  setSaves(saves);
+const LS_SAVES='qsh_saves',LS_ARCHIVE='qsh_archive';
+function lsGet(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+function lsSet(k,v){localStorage.setItem(k,JSON.stringify(v))}
+function getSaves(){return lsGet(LS_SAVES)||[]}
+function setSaves(a){lsSet(LS_SAVES,a)}
+function getArchive(){return lsGet(LS_ARCHIVE)||[]}
+function setArchive(a){lsSet(LS_ARCHIVE,a)}
+function upsertSave(s){
+  const a=getSaves();const i=a.findIndex(x=>x.id===s.id);
+  i>=0?a[i]=s:a.push(s);setSaves(a)
+}
+function removeSave(id){setSaves(getSaves().filter(s=>s.id!==id))}
+function archiveGame(save,result){
+  removeSave(save.id);const a=getArchive();
+  a.push({id:save.id,name:save.name,turns:result.turns,result:result.victory?'victory':'defeat',conquered:result.conquered||[],finalStats:result.finalStats||{},date:Date.now()});
+  if(a.length>50)a.splice(0,a.length-50);setArchive(a)
 }
 
-// 移除进行中存档
-function removeSave(id) {
-  setSaves(getSaves().filter(s => s.id !== id));
-}
+const API='';
+const ENEMY_KEYS=['han','zhao','wei','chu','yan','qi'];
+const ENAME={han:'韩',zhao:'赵',wei:'魏',chu:'楚',yan:'燕',qi:'齐'};
+const ECOLOR={han:'#8a8a6a',zhao:'#d4a040',wei:'#6090b0',chu:'#70a0a0',yan:'#a09070',qi:'#d08060'};
 
-// 归档已结束游戏
-function archiveGame(save, result) {
-  removeSave(save.id);
-  const archives = getArchive();
-  archives.push({
-    id: save.id, name: save.name,
-    turns: result.turns, result: result.victory ? 'victory' : 'defeat',
-    conquered: result.conquered || [],
-    finalStats: result.finalStats || {},
-    date: Date.now()
-  });
-  // 只保留最近 50 个归档
-  if (archives.length > 50) archives.splice(0, archives.length - 50);
-  setArchive(archives);
-}
+// 初始敌国（大幅提高）
+const INIT_ENEMIES={han:{p:60,i:60},zhao:{p:92,i:92},wei:{p:75,i:75},chu:{p:105,i:105},yan:{p:65,i:65},qi:{p:82,i:82}};
 
-// === API（仅排行榜） ===
-const API = '';
-
-// === 常量 ===
-const ENEMY_KEYS = ['han','zhao','wei','chu','yan','qi'];
-const ENEMY_NAMES = { han:'韩', zhao:'赵', wei:'魏', chu:'楚', yan:'燕', qi:'齐' };
-const ENEMY_COLORS = { han:'#8a8a6a', zhao:'#d4a040', wei:'#6090b0', chu:'#70a070', yan:'#a09070', qi:'#d08060' };
-
-const INITIAL_ENEMIES = {
-  han:  { power:45, initPower:45 },
-  zhao: { power:82, initPower:82 },
-  wei:  { power:65, initPower:65 },
-  chu:  { power:92, initPower:92 },
-  yan:  { power:55, initPower:55 },
-  qi:   { power:72, initPower:72 }
-};
-
-const ACTIONS = [
-  { id:0, icon:'&#x7530;', name:'发展农耕', desc:'劝课农桑，充实府库',
-    S:8, F:12, P:-2, M:-3, wS:5, wF:8, wP:0, wM:-5 },
-  { id:1, icon:'&#x4EE4;', name:'整顿吏治', desc:'严明法度，整饬官场',
-    S:12, F:-5, P:8, M:-3, wS:10, wF:-8, wP:5, wM:-2 },
-  { id:2, icon:'&#x5175;', name:'招募兵士', desc:'征召壮丁，扩充军备',
-    S:-5, F:-10, P:2, M:18, wS:-8, wF:-12, wP:0, wM:25 },
-  { id:3, icon:'&#x4EA4;', name:'纵横捭阖', desc:'遣使列国，权衡外交',
-    S:4, F:3, P:15, M:-5, wS:2, wF:0, wP:8, wM:-3 }
+// 四项操作（效果降低25%，中文效果显示）
+const ACTIONS=[
+  {id:0,n:'发展农耕',d:'劝课农桑，充实府库',稳定:6,财政:9,威望:-2,兵力:-3,w稳定:4,w财政:6,w威望:0,w兵力:-5},
+  {id:1,n:'整顿吏治',d:'严明法度，整饬官场',稳定:9,财政:-4,威望:6,兵力:-3,w稳定:8,w财政:-6,w威望:4,w兵力:-2},
+  {id:2,n:'招募兵士',d:'征召壮丁，扩充军备',稳定:-5,财政:-10,威望:2,兵力:14,w稳定:-8,w财政:-12,w威望:0,w兵力:20},
+  {id:3,n:'纵横捭阖',d:'遣使列国，权衡外交',稳定:3,财政:2,威望:11,兵力:-5,w稳定:2,w财政:0,w威望:6,w兵力:-3}
 ];
 
-// 历史事件（年, 月, id, 标题, 描述, 自动/选择, 效果）
-const EVENTS = [
-  { y:240, m:5, id:'qin-zhao-240', t:'秦攻赵', d:'秦将桓齮伐赵，取平阳、武城。赵国力受损。', auto:true, eff:{e:'zhao',d:-10} },
-  { y:238, m:4, id:'laolai', t:'嫪毐之乱', d:'长信侯嫪毐伪造太后玺印，发兵作乱！朝野震动。', auto:false, 
-    choices:[
-      { t:'果断镇压，以正国法', e:{S:-3,P:8,M:-4}, r:'车裂嫪毐，灭其宗族。朝野肃然，威望大增。' },
-      { t:'暗中妥协，暂避锋芒', e:{S:-12,P:-8}, r:'叛乱虽暂平息，然国威扫地，人心浮动。' }
-    ]},
-  { y:237, m:1, id:'lvbuwei', t:'吕不韦免相', d:'相国吕不韦坐嫪毐事免。嬴政亲政，大权独揽。', auto:true, eff:{S:5,P:10} },
-  { y:233, m:7, id:'hanfei', t:'韩非入秦', d:'韩公子非入秦，献存韩之策。李斯进谗。', auto:false,
-    choices:[
-      { t:'任用韩非，以才治国', e:{S:5,P:5}, r:'韩非献策，法度愈明。然李斯心生妒忌。' },
-      { t:'听信李斯，囚禁韩非', e:{P:-3}, r:'韩非下狱，后死于云阳狱中。天下才士寒心。' }
-    ]},
-  { y:230, m:3, id:'hist-han', t:'秦灭韩（史实）', d:'内史腾率军攻韩，虏韩王安。', auto:true, eff:{e:'han',d:-25} },
-  { y:228, m:10, id:'hist-zhao', t:'秦灭赵（史实）', d:'王翦大破赵军，克邯郸，虏赵王迁。', auto:true, eff:{e:'zhao',d:-25} },
-  { y:227, m:5, id:'jingke', t:'荆轲刺秦', d:'燕太子丹遣荆轲入秦，图穷匕首见！', auto:false,
-    choices:[
-      { t:'镇定自若，绕柱走脱', e:{P:10}, r:'荆轲事败，被秦王拔剑击杀。天下震怖秦王之威。' },
-      { t:'惊慌失措，幸得臣救', e:{P:-5,S:-3}, r:'虽侥幸脱险，然狼狈之态传遍天下。' }
-    ]},
-  { y:225, m:2, id:'hist-wei', t:'秦灭魏（史实）', d:'王贲引河、大沟水灌大梁，魏王假降。', auto:true, eff:{e:'wei',d:-25} },
-  { y:224, m:4, id:'wangjian-chu', t:'王翦伐楚', d:'王翦率六十万大军南征楚国。', auto:false,
-    choices:[
-      { t:'全力支持王翦', e:{M:12,F:-8}, r:'王翦坚壁不出，待楚军懈怠，一举破之。' },
-      { t:'保留兵力，小规模进击', e:{M:4,F:2}, r:'试探性进攻，双方僵持。' }
-    ]},
-  { y:223, m:8, id:'hist-chu', t:'秦灭楚（史实）', d:'王翦、蒙武大破楚军，虏楚王负刍。', auto:true, eff:{e:'chu',d:-25} },
-  { y:222, m:6, id:'hist-yan', t:'秦灭燕（史实）', d:'王贲攻辽东，虏燕王喜。', auto:true, eff:{e:'yan',d:-25} },
-  { y:221, m:1, id:'hist-qi', t:'秦灭齐（史实）', d:'王贲自燕南攻齐，齐王建降。', auto:true, eff:{e:'qi',d:-25} }
-];
+// 历史事件（扩充版）
+const EVENTS=[
+  {y:246,m:2,id:'zhengguo',t:'郑国渠',d:'韩人郑国献修渠之策，称可灌田万顷。然此乃疲秦之计。',ch:[
+    {t:'将计就计，全力修渠',e:{稳定:5,财政:-10},r:'渠成，关中为沃野。秦益富强，然修渠数年耗资巨大。'},
+    {t:'识破奸计，驱逐郑国',e:{威望:4,财政:3},r:'郑国被逐。秦失大兴水利之机，然国库未损。'}
+  ]},
+  {y:241,m:6,id:'hezong',t:'五国合纵',d:'楚赵魏韩卫五国联军攻秦，兵临函谷关！',ch:[
+    {t:'主动出击，迎头痛击',e:{兵力:-12,威望:10},r:'秦军大破联军。诸侯震恐，数年不敢西向。'},
+    {t:'固守函谷，以逸待劳',e:{兵力:-5,稳定:-5,财政:-8},r:'联军久攻不下，粮尽退兵。然秦亦损耗不轻。'}
+  ]},
+  {y:240,m:5,id:'qin-zhao-240',t:'秦攻赵',d:'秦将桓齮伐赵，取平阳、武城。赵国力受损。',ef:{e:'zhao',d:-12}},
+  {y:239,m:8,id:'chengjiao',t:'成蟜叛变',d:'王弟成蟜率军在前线叛变降赵！朝野震动。',ch:[
+    {t:'派重兵围剿',e:{兵力:-10,威望:8,稳定:5},r:'成蟜被诛，叛军平定。王权威严得以巩固。'},
+    {t:'政治招抚',e:{兵力:-3,威望:-8,稳定:-5},r:'部分叛军归降，成蟜逃亡赵国，后患无穷。'}
+  ]},
+  {y:238,m:4,id:'laolai',t:'嫪毐之乱',d:'长信侯嫪毐伪造太后玺印发兵作乱！',ch:[
+    {t:'果断镇压，以正国法',e:{稳定:-3,威望:10,兵力:-5},r:'车裂嫪毐，灭其宗族。朝野肃然。'},
+    {t:'暗中妥协，暂避锋芒',e:{稳定:-15,威望:-10},r:'叛乱虽平，然国威扫地，人心浮动。'}
+  ]},
+  {y:237,m:1,id:'lvbuwei',t:'吕不韦免相',d:'相国吕不韦坐嫪毐事免。嬴政亲政，大权独揽。',ef:{稳定:6,威望:12}},
+  {y:237,m:10,id:'zhuke',t:'谏逐客书',d:'宗室议逐客卿。李斯上书《谏逐客书》。',ch:[
+    {t:'采纳李斯，收回逐客令',e:{威望:12,稳定:6,财政:5},r:'广纳天下贤才，秦日益强。'},
+    {t:'坚持逐客，以固宗室',e:{威望:-10,稳定:-6,财政:-10},r:'人才流失，六国坐收渔利。'}
+  ]},
+  {y:233,m:7,id:'hanfei',t:'韩非入秦',d:'韩公子非入秦献策，李斯进谗。',ch:[
+    {t:'任用韩非，以才治国',e:{稳定:6,威望:6},r:'韩非献策，法度愈明。然李斯心生妒忌。'},
+    {t:'听信李斯，囚禁韩非',e:{威望:-4},r:'韩非死于狱中。天下才士寒心。'}
+  ]},
+  {y:232,m:3,id:'limu-lose',t:'李牧败秦',d:'赵将李牧大破秦军于番吾。秦遭遇统一路上最强对手。',ef:{e:'zhao',d:5}},
+  {y:230,m:3,id:'hist-han',t:'秦灭韩（史实）',d:'内史腾攻韩，虏韩王安。',ef:{e:'han',d:-28}},
+  {y:229,m:1,id:'wangjian',t:'王翦论兵',d:'王翦请兵六十万伐赵。朝中议论纷纷。',ch:[
+    {t:'信任王翦，倾国之力',e:{兵力:18,财政:-14,稳定:-4},r:'王翦率大军出关，势不可挡。'},
+    {t:'量力而行，分批进击',e:{兵力:6,财政:-4},r:'稳妥推进，但进度缓慢。'}
+  ]},
+  {y:228,m:10,id:'hist-zhao',t:'秦灭赵（史实）',d:'王翦大破赵军，克邯郸，虏赵王迁。',ef:{e:'zhao',d:-28}},
+  {y:227,m:5,id:'jingke',t:'荆轲刺秦',d:'燕太子丹遣荆轲入秦，图穷匕首见！',ch:[
+    {t:'镇定自若，绕柱走脱',e:{威望:12},r:'荆轲事败被杀。天下震怖秦王之威。'},
+    {t:'惊慌失措，幸得臣救',e:{威望:-6,稳定:-4},r:'虽侥幸脱险，然狼狈之态传遍天下。'}
+  ]},
+  {y:226,m:4,id:'yan-fall',t:'燕都陷落',d:'秦军攻破燕都蓟城，燕王逃亡辽东。',ef:{e:'yan',d:-18}},
+  {y:225,m:2,id:'hist-wei',t:'秦灭魏（史实）',d:'王贲引水灌大梁，魏王假降。',ef:{e:'wei',d:-28}},
+  {y:224,m:4,id:'wangjian-chu',t:'王翦伐楚',d:'王翦率六十万大军南征楚国。',ch:[
+    {t:'全力支持王翦',e:{兵力:14,财政:-10},r:'坚壁不出，待楚军懈怠，一举破之。'},
+    {t:'保留兵力，小规模进击',e:{兵力:4,财政:3},r:'试探性进攻，双方僵持。'}
+  ]},
+  {y:223,m:8,id:'hist-chu',t:'秦灭楚（史实）',d:'王翦、蒙武大破楚军，虏楚王负刍。',ef:{e:'chu',d:-28}},
+  {y:222,m:6,id:'hist-yan',t:'秦灭燕（史实）',d:'王贲攻辽东，虏燕王喜。',ef:{e:'yan',d:-28}},
+  {y:221,m:1,id:'hist-qi',t:'秦灭齐（史实）',d:'王贲自燕南攻齐，齐王建降。',ef:{e:'qi',d:-28}}
+].sort((a,b)=>a.y-b.y||a.m-b.m);
 
-// 遍历事件（按时间排序）
-EVENTS.sort((a,b)=>a.y-b.y||a.m-b.m);
-
-// === 工具函数 ===
-function rand(min,max) { return Math.floor(Math.random()*(max-min+1))+min; }
-function clamp(v,min,max) { return Math.max(min,Math.min(max,v)); }
-function combinedPowerState(s) {
-  return s.M*1.0 + s.S*0.2 + s.F*0.1 + s.P*0.3;
-}
-function dangerThresholds(conqueredLen) {
-  return { S:15+conqueredLen*3, F:10+conqueredLen*3, P:10+conqueredLen*3, M:10+conqueredLen*3 };
-}
+function rand(a,b){return Math.floor(Math.random()*(b-a+1))+a}
+function clamp(v,mn,mx){return Math.max(mn,Math.min(mx,v))}
+function cp(st){return st.兵力*1.0+st.稳定*.2+st.财政*.1+st.威望*.3}
+function dangerT(cLen){return{稳定:20+cLen*5,财政:15+cLen*5,威望:15+cLen*5,兵力:15+cLen*5}}
 
 // === 游戏状态管理 ===
-const Game = {
-  playerId: null,
-  state: null,
-  
-  // ID 生成
-  genId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); },
+const Game={
+  state:null,
 
-  // 初始化空白状态
-  initState(name) {
-    return {
-      id: this.genId(),
-      name, age:13, year:247, month:1, turn:0,
-      S:60, F:50, P:30, M:40,
-      enemies: JSON.parse(JSON.stringify(INITIAL_ENEMIES)),
-      alive: Object.fromEntries(ENEMY_KEYS.map(k=>[k,true])),
-      atWar: null,
-      conquered: [],
-      eventsTriggered: [],
-      pendingEvent: null,
-      warLog: [],
-      gameOver: false, victory: false, defeatReason: null,
-      lastAction: null
-    };
+  genId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)},
+
+  initState(name){
+    return{
+      id:this.genId(),name,age:13,year:247,month:1,turn:0,
+      稳定:45,财政:35,威望:20,兵力:30, // 大幅降低初始值
+      enemies:JSON.parse(JSON.stringify(INIT_ENEMIES)),
+      alive:Object.fromEntries(ENEMY_KEYS.map(k=>[k,true])),
+      atWar:null,conquered:[],eventsTriggered:[],pendingEvent:null,warLog:[],
+      gameOver:false,victory:false,defeatReason:null
+    }
   },
 
-  // 加载状态
-  loadState(data) {
-    this.state = data || this.initState('');
-    this.state.enemies = this.state.enemies || JSON.parse(JSON.stringify(INITIAL_ENEMIES));
-    this.state.alive = this.state.alive || Object.fromEntries(ENEMY_KEYS.map(k=>[k,true]));
-    this.state.conquered = this.state.conquered || [];
-    this.state.eventsTriggered = this.state.eventsTriggered || [];
-    this.state.warLog = this.state.warLog || [];
-    this.playerId = this.state.id;
+  loadState(data){
+    this.state=data||this.initState('');
+    this.state.enemies=this.state.enemies||JSON.parse(JSON.stringify(INIT_ENEMIES));
+    this.state.alive=this.state.alive||Object.fromEntries(ENEMY_KEYS.map(k=>[k,true]));
+    this.state.conquered=this.state.conquered||[];
+    this.state.eventsTriggered=this.state.eventsTriggered||[];
+    this.state.warLog=this.state.warLog||[];
     this.render();
   },
 
-  // 自动存档（localStorage）
-  autoSave() {
-    if (!this.state || this.state.gameOver) return;
-    upsertSave({
-      id: this.state.id,
-      name: this.state.name,
-      lastSaved: Date.now(),
-      state: JSON.parse(JSON.stringify(this.state))
-    });
+  autoSave(){
+    if(!this.state||this.state.gameOver)return;
+    upsertSave({id:this.state.id,name:this.state.name,lastSaved:Date.now(),state:JSON.parse(JSON.stringify(this.state))});
   },
 
-  // API 调用
-  async api(url, body) {
-    const r = await fetch(API+url, {
-      method: body?'POST':'GET',
-      headers: body?{'Content-Type':'application/json'}:{},
-      body: body?JSON.stringify(body):undefined
-    });
-    if (!r.ok) { const e = await r.json(); throw new Error(e.error||'请求失败'); }
-    return r.json();
+  async api(url,body){
+    const r=await fetch(API+url,{method:body?'POST':'GET',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined});
+    if(!r.ok){const e=await r.json();throw new Error(e.error||'error')}
+    return r.json()
   },
 
-  // 开始新游戏
-  startNew() {
-    const name = document.getElementById('name-input').value.trim();
-    if (!name) { alert('请输入你的名号'); return; }
-    const state = this.initState(name);
-    this.loadState(state);
-    this.autoSave();
-    showScreen('game-screen');
+  combinedPower(){return cp(this.state)},
+  isAtWar(){return this.state.atWar!==null},
+
+  attackableEnemies(){
+    const cpv=this.combinedPower();
+    return ENEMY_KEYS.filter(k=>this.state.alive[k]&&cpv>=this.state.enemies[k].p*1.0); // 阈值1.0
   },
 
-  // 加载存档（localStorage）
-  loadGame(id) {
-    const saves = getSaves();
-    const save = saves.find(s => s.id === id);
-    if (!save) { alert('存档未找到'); return; }
-    this.loadState(save.state);
-    showScreen('game-screen');
-  },
+  // === 核心：执行操作 ===
+  performAction(aid){
+    if(this.state.gameOver||this.state.pendingEvent)return;
+    const act=ACTIONS[aid],atWar=this.isAtWar();
+    const keys=['稳定','财政','威望','兵力'];
+    const eff=atWar?{稳定:act.w稳定,财政:act.w财政,威望:act.w威望,兵力:act.w兵力}:{稳定:act.稳定,财政:act.财政,威望:act.威望,兵力:act.兵力};
+    for(const k of keys)eff[k]+=rand(-2,2);
+    for(const k of keys)this.state[k]=clamp(this.state[k]+eff[k],0,100);
 
-  // 保存游戏
-  saveGame() {
-    if (!this.state || this.state.gameOver) return;
-    this.autoSave();
-    this.flashMsg('存档已保存');
-  },
-
-  // 退出游戏
-  quitGame() {
-    this.saveGame();
-    this.playerId = null;
-    this.state = null;
-    showScreen('start-screen');
-    this.loadResumeList();
-  },
-
-  // 返回主菜单
-  backToMenu() {
-    showScreen('start-screen');
-    this.loadResumeList();
-  },
-
-  // 加载继续游戏列表（localStorage）
-  loadResumeList() {
-    const saves = getSaves();
-    const el = document.getElementById('resume-list');
-    let html = '';
-    
-    if (saves.length > 0) {
-      html += '<div style="color:#8a7a5a;margin-bottom:8px;font-size:13px">继续游戏</div>';
-      html += saves.map(s => `<div class="resume-item" onclick="Game.loadGame('${s.id}')">
-        <span class="resume-name">${s.name}</span>
-        <span class="resume-time">${s.lastSaved?new Date(s.lastSaved).toLocaleString():'新档'}</span>
-      </div>`).join('');
+    // 敌国恢复（未在讨伐中的敌方每回合缓慢恢复）
+    for(const k of ENEMY_KEYS){
+      if(this.state.alive[k]&&this.state.atWar!==k){
+        this.state.enemies[k].p=Math.min(this.state.enemies[k].i,this.state.enemies[k].p+rand(1,3)*.5);
+      }
     }
-    
-    // 已结束存档（只读展示）
-    const archives = getArchive();
-    if (archives.length > 0) {
-      html += '<div style="color:#5a4a3a;margin-top:16px;margin-bottom:8px;font-size:13px">已结束</div>';
-      html += archives.slice(-5).reverse().map(a => `<div class="resume-item" style="opacity:0.6;cursor:default">
-        <span class="resume-name">${a.name}</span>
-        <span class="resume-time">${a.result==='victory'?'胜利':'覆灭'} · ${a.turns}回合</span>
-      </div>`).join('');
-    }
-    
-    el.innerHTML = html || '<div style="color:#5a4a3a;font-size:13px">暂无存档</div>';
-  },
 
-  // 排行榜
-  async showLeaderboard() {
-    showScreen('leaderboard-screen');
-    try {
-      const lb = await this.api('/api/leaderboard');
-      const el = document.getElementById('leaderboard-table');
-      if (lb.length === 0) { el.innerHTML = '<div style="text-align:center;color:#8a7a5a">尚无英雄上榜</div>'; return; }
-      el.innerHTML = `<table><thead><tr>
-        <th>排名</th><th>名号</th><th>回合数</th><th>灭国</th>
-      </tr></thead><tbody>` +
-      lb.map((e,i) => {
-        const rc = i===0?'rank-1':i===1?'rank-2':i===2?'rank-3':'';
-        return `<tr>
-          <td class="${rc}">${i+1}</td>
-          <td>${e.name}</td>
-          <td>${e.turns}</td>
-          <td>${(e.conquered||[]).length}/6</td>
-        </tr>`;
-      }).join('') + '</tbody></table>';
-    } catch(e) { /* ignore */ }
-  },
-
-  // === 游戏逻辑 ===
-  
-  // 综合国力
-  combinedPower() { return combinedPowerState(this.state); },
-
-  // 是否正在讨伐
-  isAtWar() { return this.state.atWar !== null; },
-
-  // 可讨伐的敌国
-  attackableEnemies() {
-    const cp = this.combinedPower();
-    return ENEMY_KEYS.filter(k => this.state.alive[k] && cp >= this.state.enemies[k].power * 0.85);
-  },
-
-  // 执行操作
-  performAction(actionId) {
-    if (this.state.gameOver) return;
-    if (this.state.pendingEvent) { alert('请先处理当前事件'); return; }
-    
-    const act = ACTIONS[actionId];
-    const atWar = this.isAtWar();
-    
-    // 应用操作效果（战争时有修正）
-    const eff = atWar
-      ? { S:act.wS, F:act.wF, P:act.wP, M:act.wM }
-      : { S:act.S, F:act.F, P:act.P, M:act.M };
-    
-    // 随机波动 ±2
-    for (const k of ['S','F','P','M']) eff[k] += rand(-2, 2);
-    
-    this.state.S = clamp(this.state.S + eff.S, 0, 100);
-    this.state.F = clamp(this.state.F + eff.F, 0, 100);
-    this.state.P = clamp(this.state.P + eff.P, 0, 100);
-    this.state.M = clamp(this.state.M + eff.M, 0, 100);
-    this.state.lastAction = act.name;
-    
-    // 战争检定
-    if (atWar) this.combatRoll();
-    
-    // 检查敌国覆灭
-    this.checkEnemyDestruction();
-    
-    // 推进时间
-    this.state.turn++;
-    this.state.month++;
-    if (this.state.month > 12) {
-      this.state.month = 1;
-      this.state.year--;
-      this.state.age++;
-    }
-    
-    // 年度考核
-    if (this.state.turn > 0 && this.state.turn % 12 === 0) {
-      this.yearlyCheck();
-      if (this.state.gameOver) { this.render(); return; }
-    }
-    
-    // 检查历史事件
+    if(atWar)this.combatRoll();
+    this.checkDestruction();
+    this.state.turn++;this.state.month++;
+    if(this.state.month>12){this.state.month=1;this.state.year--;this.state.age++}
+    if(this.state.turn>0&&this.state.turn%12===0){this.yearlyCheck();if(this.state.gameOver){this.render();return}}
     this.checkEvents();
-    
-    // 检查胜利条件
-    if (!this.state.gameOver && this.state.conquered.length === 6) {
-      this.state.gameOver = true;
-      this.state.victory = true;
-      this.endGame(true);
-      this.render();
-    }
-    
-    this.render();
-    
-    this.autoSave();
+    if(!this.state.gameOver&&this.state.conquered.length===6){this.state.gameOver=true;this.state.victory=true;this.endGame(true)}
+    this.render();this.autoSave();
   },
 
-  // 战斗检定
-  combatRoll() {
-    const enemyKey = this.state.atWar;
-    const enemy = this.state.enemies[enemyKey];
-    const cp = this.combinedPower();
-    const ep = enemy.power;
-    const threshold = clamp(55 + (cp - ep) * 0.5, 10, 90);
-    const roll = rand(1, 100);
-    const win = roll <= threshold;
-    
-    let playerDmg, enemyDmg;
-    if (win) {
-      enemyDmg = 8 + rand(2, 12);
-      playerDmg = 2 + rand(1, 4);
-      enemy.power = Math.max(0, enemy.power - enemyDmg);
-      this.state.M = Math.max(0, this.state.M - playerDmg);
-    } else {
-      playerDmg = 8 + rand(2, 12);
-      enemyDmg = 2 + rand(0, 3);
-      this.state.M = Math.max(0, this.state.M - playerDmg);
-      enemy.power = Math.max(0, enemy.power - enemyDmg);
-    }
-    
-    this.state.warLog.push({
-      turn: this.state.turn,
-      roll, threshold, win, enemyDmg, playerDmg
-    });
-    
-    // 检查求和条件
-    if (enemy.power > 0 && enemy.power < enemy.initPower * 0.2) {
-      this.state.pendingEvent = {
-        type: 'surrender',
-        enemyKey,
-        enemyName: ENEMY_NAMES[enemyKey]
-      };
-    }
+  // 战斗检定（难度大幅提升）
+  combatRoll(){
+    const ek=this.state.atWar,en=this.state.enemies[ek];
+    const cpv=this.combinedPower(),epv=en.p;
+    const thresh=clamp(40+(cpv-epv)*.3,5,85); // 更难获胜
+    const roll=rand(1,100),win=roll<=thresh;
+    let pd,ed;
+    if(win){ed=6+rand(2,10);pd=3+rand(1,5);en.p=Math.max(0,en.p-ed);this.state.兵力=Math.max(0,this.state.兵力-pd)}
+    else{pd=10+rand(2,15);ed=1+rand(0,2);this.state.兵力=Math.max(0,this.state.兵力-pd);en.p=Math.max(0,en.p-ed)}
+    this.state.warLog.push({turn:this.state.turn,roll,thresh,win,ed,pd});
+    if(en.p>0&&en.p<en.i*.15){this.state.pendingEvent={type:'surrender',ek,enName:ENAME[ek]}} // 求和阈值降低到15%
   },
 
-  // 检查敌国覆灭（正常减少到0或战后）
-  checkEnemyDestruction() {
-    for (const k of ENEMY_KEYS) {
-      if (this.state.alive[k] && this.state.enemies[k].power <= 0) {
-        this.state.alive[k] = false;
-        this.state.enemies[k].power = 0;
-        if (!this.state.conquered.includes(k)) this.state.conquered.push(k);
-        if (this.state.atWar === k) {
-          this.state.atWar = null;
-          this.state.warLog = [];
-          // 覆灭收益
-          this.state.S = clamp(this.state.S + 10, 0, 100);
-          this.state.F = clamp(this.state.F + 8, 0, 100);
-          this.state.P = clamp(this.state.P + 20, 0, 100);
-          this.state.M = clamp(this.state.M + 5, 0, 100);
+  checkDestruction(){
+    for(const k of ENEMY_KEYS){
+      if(this.state.alive[k]&&this.state.enemies[k].p<=0){
+        this.state.alive[k]=false;this.state.enemies[k].p=0;
+        if(!this.state.conquered.includes(k))this.state.conquered.push(k);
+        if(this.state.atWar===k){this.state.atWar=null;this.state.warLog=[];
+          this.state.稳定=clamp(this.state.稳定+8,0,100);
+          this.state.财政=clamp(this.state.财政+6,0,100);
+          this.state.威望=clamp(this.state.威望+18,0,100);
+          this.state.兵力=clamp(this.state.兵力+4,0,100);
         }
       }
     }
   },
 
-  // 年度考核
-  yearlyCheck() {
-    const dt = dangerThresholds(this.state.conquered.length);
-    const reasons = [];
-    if (this.state.S < dt.S) reasons.push(`稳定度仅${Math.floor(this.state.S)}`);
-    if (this.state.F < dt.F) reasons.push(`府库空虚（财政${Math.floor(this.state.F)}）`);
-    if (this.state.P < dt.P) reasons.push(`威望扫地（仅${Math.floor(this.state.P)}）`);
-    if (this.state.M < dt.M) reasons.push(`无可用之兵（兵力${Math.floor(this.state.M)}）`);
-    
-    if (reasons.length > 0) {
-      this.state.gameOver = true;
-      this.state.victory = false;
-      this.state.defeatReason = reasons.join('；');
-      this.endGame(false);
-    }
+  yearlyCheck(){
+    const dt=dangerT(this.state.conquered.length),rs=[];
+    if(this.state.稳定<dt.稳定)rs.push('稳定度仅'+Math.floor(this.state.稳定));
+    if(this.state.财政<dt.财政)rs.push('府库空虚(财政'+Math.floor(this.state.财政)+')');
+    if(this.state.威望<dt.威望)rs.push('威望扫地(仅'+Math.floor(this.state.威望)+')');
+    if(this.state.兵力<dt.兵力)rs.push('无可用之兵(兵力'+Math.floor(this.state.兵力)+')');
+    if(rs.length>0){this.state.gameOver=true;this.state.victory=false;this.state.defeatReason=rs.join('；');this.endGame(false)}
   },
 
-  // 检查历史事件
-  checkEvents() {
-    if (this.state.pendingEvent) return; // 已有待处理事件
-    
-    for (const ev of EVENTS) {
-      if (this.state.eventsTriggered.includes(ev.id)) continue;
-      // BC年份递减：247→221，数字越小时间越晚。year<ev.y 表示已过事件年。
-      if (this.state.year < ev.y || (this.state.year === ev.y && this.state.month >= ev.m)) {
+  checkEvents(){
+    if(this.state.pendingEvent)return;
+    for(const ev of EVENTS){
+      if(this.state.eventsTriggered.includes(ev.id))continue;
+      if(this.state.year<ev.y||(this.state.year===ev.y&&this.state.month>=ev.m)){
         this.state.eventsTriggered.push(ev.id);
-        
-        if (ev.auto && ev.eff) {
-          // 自动效果事件
-          if (ev.eff.e && this.state.alive[ev.eff.e]) {
-            // 敌国事件：如果玩家正在讨伐该国，额外伤害
-            const bonus = (this.state.atWar === ev.eff.e) ? (ev.eff.d || 0) : (ev.eff.d || 0);
-            // 如果玩家正讨伐，加额外打击
-            if (this.state.atWar === ev.eff.e) {
-              this.state.enemies[ev.eff.e].power = Math.max(0, this.state.enemies[ev.eff.e].power + bonus - 10);
-            } else {
-              this.state.enemies[ev.eff.e].power = Math.max(0, this.state.enemies[ev.eff.e].power + (ev.eff.d||0));
-            }
-            // 不直接覆灭，留给玩家操作
-            if (this.state.enemies[ev.eff.e].power <= 0) {
-              this.checkEnemyDestruction();
-            }
-          } else if (ev.eff.S !== undefined) {
-            // 玩家属性事件
-            if (ev.eff.S) this.state.S = clamp(this.state.S + ev.eff.S, 0, 100);
-            if (ev.eff.F) this.state.F = clamp(this.state.F + ev.eff.F, 0, 100);
-            if (ev.eff.P) this.state.P = clamp(this.state.P + ev.eff.P, 0, 100);
-            if (ev.eff.M) this.state.M = clamp(this.state.M + ev.eff.M, 0, 100);
+        if(ev.ef){
+          if(ev.ef.e&&this.state.alive[ev.ef.e]){
+            const bonus=(this.state.atWar===ev.ef.e)?-12:0;
+            this.state.enemies[ev.ef.e].p=Math.max(0,this.state.enemies[ev.ef.e].p+(ev.ef.d||0)+bonus);
+            this.checkDestruction();
+          }else if(ev.ef.稳定!==undefined){
+            if(ev.ef.稳定)this.state.稳定=clamp(this.state.稳定+ev.ef.稳定,0,100);
+            if(ev.ef.财政)this.state.财政=clamp(this.state.财政+ev.ef.财政,0,100);
+            if(ev.ef.威望)this.state.威望=clamp(this.state.威望+ev.ef.威望,0,100);
+            if(ev.ef.兵力)this.state.兵力=clamp(this.state.兵力+ev.ef.兵力,0,100);
           }
-          // 通知玩家
-          setTimeout(() => this.showEventNotice(ev), 400);
-        } else if (!ev.auto) {
-          // 选择事件
-          this.state.pendingEvent = { type:'choice', ev };
-          break; // 一次只弹一个
+          setTimeout(()=>this.showNotice(ev),400);
+        }else if(ev.ch){
+          this.state.pendingEvent={type:'choice',ev};break;
         }
       }
     }
   },
 
-  // 事件通知
-  showEventNotice(ev) {
-    if (this.state.pendingEvent) return;
-    this.state.pendingEvent = { type:'notice', ev };
-    this.render();
-    
-    this.autoSave();
+  showNotice(ev){if(this.state.pendingEvent)return;this.state.pendingEvent={type:'notice',ev};this.render();this.autoSave()},
+
+  handleChoice(ci){
+    const pe=this.state.pendingEvent;if(!pe||pe.type!=='choice')return;
+    const ch=pe.ev.ch[ci];if(!ch)return;
+    if(ch.e.稳定)this.state.稳定=clamp(this.state.稳定+ch.e.稳定,0,100);
+    if(ch.e.财政)this.state.财政=clamp(this.state.财政+ch.e.财政,0,100);
+    if(ch.e.威望)this.state.威望=clamp(this.state.威望+ch.e.威望,0,100);
+    if(ch.e.兵力)this.state.兵力=clamp(this.state.兵力+ch.e.兵力,0,100);
+    const rn={...pe.ev,d:ch.r,isResult:true};
+    this.state.pendingEvent=null;this.checkDestruction();this.checkEvents();
+    this.render();setTimeout(()=>this.showNotice(rn),200);this.autoSave();
   },
 
-  // 处理事件选择
-  handleEventChoice(choiceIdx) {
-    const pe = this.state.pendingEvent;
-    if (!pe || pe.type !== 'choice') return;
-    
-    const choice = pe.ev.choices[choiceIdx];
-    if (!choice) return;
-    
-    // 应用选择效果
-    if (choice.e) {
-      if (choice.e.S) this.state.S = clamp(this.state.S + choice.e.S, 0, 100);
-      if (choice.e.F) this.state.F = clamp(this.state.F + choice.e.F, 0, 100);
-      if (choice.e.P) this.state.P = clamp(this.state.P + choice.e.P, 0, 100);
-      if (choice.e.M) this.state.M = clamp(this.state.M + choice.e.M, 0, 100);
-    }
-    
-    // 显示结果
-    const resultNotice = { ...pe.ev, auto:true, eff:{}, d:choice.r, isResult:true };
-    this.state.pendingEvent = null;
-    
-    // 检查战后覆灭
-    this.checkEnemyDestruction();
-    // 继续检查是否还有同回合事件
-    this.checkEvents();
-    
-    this.render();
-    setTimeout(() => this.showEventNotice(resultNotice), 200);
+  dismissNotice(){this.state.pendingEvent=null;this.render();this.autoSave()},
+
+  handleSurrender(accept){
+    const pe=this.state.pendingEvent;if(!pe||pe.type!=='surrender')return;
+    if(accept){this.state.稳定=clamp(this.state.稳定+4,0,100);this.state.财政=clamp(this.state.财政+3,0,100);this.state.威望=clamp(this.state.威望+8,0,100);this.state.兵力=clamp(this.state.兵力+1,0,100);this.state.atWar=null;this.state.warLog=[]}
+    this.state.pendingEvent=null;this.checkEvents();this.render();this.autoSave();
   },
 
-  // 关闭事件通知
-  dismissNotice() {
-    this.state.pendingEvent = null;
-    this.render();
-    
-    this.autoSave();
+  startWar(ek){
+    if(!this.attackableEnemies().includes(ek)){alert('国力不足，无法讨伐该国');return}
+    if(this.isAtWar()){alert('当前正在讨伐中，无法分兵');return}
+    this.state.atWar=ek;this.state.warLog=[];this.render();this.autoSave();
   },
 
-  // 处理求和
-  handleSurrender(accept) {
-    const pe = this.state.pendingEvent;
-    if (!pe || pe.type !== 'surrender') return;
-    
-    if (accept) {
-      // 接受求和，半收益
-      this.state.S = clamp(this.state.S + 5, 0, 100);
-      this.state.F = clamp(this.state.F + 4, 0, 100);
-      this.state.P = clamp(this.state.P + 10, 0, 100);
-      this.state.M = clamp(this.state.M + 2, 0, 100);
-      this.state.atWar = null;
-      this.state.warLog = [];
+  endGame(victory){
+    const fs={稳定:this.state.稳定,财政:this.state.财政,威望:this.state.威望,兵力:this.state.兵力};
+    archiveGame({id:this.state.id,name:this.state.name},{turns:this.state.turn,victory,conquered:this.state.conquered,finalStats:fs});
+    if(victory){
+      this.api('/api/leaderboard',{id:this.state.id,name:this.state.name,turns:this.state.turn,conquered:this.state.conquered,finalStats:fs})
+        .then(d=>{this.state._rank=d.rank;this.state._total=d.total;this.renderEndScreen()})
+        .catch(()=>{this.state._rank='?';this.state._total='?'});
     }
-    // 拒绝则继续战斗
-    
-    this.state.pendingEvent = null;
-    this.checkEvents(); // 可能还有待处理事件
-    this.render();
-    
-    this.autoSave();
   },
 
-  // 开始讨伐
-  startWar(enemyKey) {
-    if (!this.attackableEnemies().includes(enemyKey)) {
-      alert('国力不足，无法讨伐该国'); return;
-    }
-    if (this.isAtWar()) {
-      alert('当前正在讨伐中，无法分兵'); return;
-    }
-    this.state.atWar = enemyKey;
-    this.state.warLog = [];
-    this.render();
-    
-    this.autoSave();
+  // === UI 交互 ===
+  startNew(){
+    const name=document.getElementById('name-input').value.trim();
+    if(!name){alert('请输入你的名号');return}
+    this.loadState(this.initState(name));this.autoSave();showScreen('game-screen');
+  },
+  loadGame(id){const saves=getSaves();const s=saves.find(x=>x.id===id);if(!s){alert('存档未找到');return}this.loadState(s.state);showScreen('game-screen')},
+  saveGame(){if(!this.state||this.state.gameOver)return;this.autoSave();this.flashMsg('存档已保存')},
+  quitGame(){this.saveGame();this.state=null;showScreen('start-screen');this.loadResumeList()},
+  backToMenu(){showScreen('start-screen');this.loadResumeList()},
+
+  loadResumeList(){
+    const saves=getSaves(),el=document.getElementById('resume-list');let h='';
+    if(saves.length>0){h+='<div style="color:#8a7a5a;margin-bottom:6px;font-size:13px">继续游戏</div>';
+      h+=saves.map(s=>`<div class="resume-item" onclick="Game.loadGame('${s.id}')"><span class="resume-name">${s.name}</span><span class="resume-time">${s.lastSaved?new Date(s.lastSaved).toLocaleString():'新档'}</span></div>`).join('')}
+    const ar=getArchive();
+    if(ar.length>0){h+='<div style="color:#5a4a3a;margin-top:14px;margin-bottom:6px;font-size:13px">已结束</div>';
+      h+=ar.slice(-5).reverse().map(a=>`<div class="resume-item resume-dead"><span class="resume-name">${a.name}</span><span class="resume-time">${a.result==='victory'?'胜利':'覆灭'} · ${a.turns}回合</span></div>`).join('')}
+    el.innerHTML=h||'<div style="color:#5a4a3a;font-size:13px">暂无存档</div>';
   },
 
-  // 游戏结束处理
-  endGame(victory) {
-    const finalStats = { S:this.state.S, F:this.state.F, P:this.state.P, M:this.state.M };
-    
-    // 归档到 localStorage
-    archiveGame(
-      { id: this.state.id, name: this.state.name },
-      { turns: this.state.turn, victory, conquered: this.state.conquered, finalStats }
-    );
-    
-    // 胜利则提交排行榜
-    if (victory) {
-      this.api('/api/leaderboard', {
-        id: this.state.id, name: this.state.name,
-        turns: this.state.turn,
-        conquered: this.state.conquered,
-        finalStats
-      }).then(data => {
-        this.state._rank = data.rank;
-        this.state._total = data.total;
-        this.renderEndScreen();
-      }).catch(() => {
-        this.state._rank = '?';
-        this.state._total = '?';
-      });
-    }
+  async showLeaderboard(){
+    showScreen('leaderboard-screen');
+    try{const lb=await this.api('/api/leaderboard');const el=document.getElementById('leaderboard-table');
+      if(lb.length===0){el.innerHTML='<div style="text-align:center;color:#8a7a5a">尚无英雄上榜</div>';return}
+      el.innerHTML='<table><thead><tr><th>排名</th><th>名号</th><th>回合数</th><th>灭国</th></tr></thead><tbody>'+lb.map((e,i)=>{const rc=i===0?'rank-1':i===1?'rank-2':i===2?'rank-3':'';return`<tr><td class="${rc}">${i+1}</td><td>${e.name}</td><td>${e.turns}</td><td>${(e.conquered||[]).length}/6</td></tr>`}).join('')+'</tbody></table>'}
+    catch(e){}
   },
+
+  flashMsg(msg){const el=document.getElementById('next-event-hint');if(!el)return;const o=el.textContent;el.textContent=msg;el.style.color='#6ab86a';setTimeout(()=>{el.textContent=o;el.style.color='#c08050'},2000)},
 
   // === 渲染 ===
-  render() {
-    if (!this.state) return;
-    const s = this.state;
-    
-    // 如果游戏结束，切到结局
-    if (s.gameOver) {
-      showScreen('end-screen');
-      this.renderEndScreen();
-      return;
-    }
-    
-    // 主界面渲染
-    document.getElementById('info-age').textContent = s.age;
-    document.getElementById('info-year').textContent = '公元前'+s.year+'年';
-    document.getElementById('info-month').textContent = s.month;
-    document.getElementById('info-turn').textContent = s.turn;
-    
-    // 下一次事件（BC年份递减：找最大year值的未触发事件）
-    const untriggered = EVENTS.filter(e => !s.eventsTriggered.includes(e.id));
-    const nextEv = untriggered.length > 0
-      ? untriggered.reduce((a,b) => a.y > b.y ? a : b)
-      : null;
-    document.getElementById('next-event-hint').textContent = nextEv
-      ? `下次大事：公元前${nextEv.y}年 · ${nextEv.t}`
-      : '';
-    
-    // 属性
-    const maxVal = 100;
-    for (const k of ['S','F','P','M']) {
-      document.getElementById('stat-'+k).textContent = Math.floor(s[k]);
-      document.getElementById('bar-'+k).style.width = Math.min(s[k],maxVal)+'%';
-    }
-    document.getElementById('combined-power').textContent = Math.floor(this.combinedPower());
-    
-    // 地图
+  render(){
+    const s=this.state;if(!s)return;
+    if(s.gameOver){showScreen('end-screen');this.renderEndScreen();return}
+    document.getElementById('info-age').textContent=s.age;
+    document.getElementById('info-year').textContent='公元前'+s.year+'年';
+    document.getElementById('info-month').textContent=s.month;
+    document.getElementById('info-turn').textContent=s.turn;
+    const ut=EVENTS.filter(e=>!s.eventsTriggered.includes(e.id));
+    const ne=ut.length>0?ut.reduce((a,b)=>a.y>b.y?a:b):null;
+    document.getElementById('next-event-hint').textContent=ne?`下次大事：公元前${ne.y}年 · ${ne.t}`:'';
+    for(const k of['稳定','财政','威望','兵力']){document.getElementById('stat-'+k).textContent=Math.floor(s[k]);document.getElementById('bar-'+k).style.width=Math.min(s[k],100)+'%'}
+    document.getElementById('combined-power').textContent=Math.floor(cp(s));
     this.renderMap();
-    
-    // 敌国列表
-    const elEl = document.getElementById('enemy-list');
-    elEl.innerHTML = ENEMY_KEYS.map(k => {
-      if (!s.alive[k]) return '';
-      const atk = this.attackableEnemies().includes(k);
-      return `<span class="enemy-tag" style="${atk?'border-color:#c05050;cursor:pointer':''}" 
-        ${atk?`onclick="Game.startWar('${k}')"`:''}>
-        ${ENEMY_NAMES[k]}<span class="enemy-power">${Math.floor(s.enemies[k].power)}</span>
-        ${atk?' [可伐]':''}
-      </span>`;
-    }).join('');
-    
-    // 讨伐面板
-    const wp = document.getElementById('war-panel');
-    if (s.atWar) {
-      wp.style.display = 'block';
-      document.getElementById('war-header').textContent = '【讨伐' + ENEMY_NAMES[s.atWar] + '】';
-      document.getElementById('war-log').innerHTML = s.warLog.slice(-6).map(l => {
-        const cls = l.win ? 'win' : 'lose';
-        return `<div class="war-entry ${cls}">
-          第${l.turn}回合 投${l.roll}/${l.threshold} ${l.win?'小胜':'小败'} 
-          | 敌-${l.enemyDmg} 我-${l.playerDmg}
-        </div>`;
-      }).join('');
-    } else {
-      wp.style.display = 'none';
-    }
-    
-    // 操作按钮
-    const ap = document.getElementById('actions-panel');
-    ap.innerHTML = ACTIONS.map(a => {
-      const eff = s.atWar
-        ? { S:a.wS, F:a.wF, P:a.wP, M:a.wM }
-        : { S:a.S, F:a.F, P:a.P, M:a.M };
-      const effStr = `S${eff.S>=0?'+':''}${eff.S} F${eff.F>=0?'+':''}${eff.F} P${eff.P>=0?'+':''}${eff.P} M${eff.M>=0?'+':''}${eff.M}`;
-      return `<button class="action-btn" onclick="Game.performAction(${a.id})">
-        <span class="action-icon">${a.icon}</span>
-        <span class="action-name">${a.name}</span>
-        <span class="action-effects">${effStr}</span>
-      </button>`;
-    }).join('');
-    
-    // 弹窗
+    const elE=document.getElementById('enemy-list');elE.innerHTML=ENEMY_KEYS.map(k=>{if(!s.alive[k])return'';const atk=this.attackableEnemies().includes(k);return`<span class="enemy-tag${atk?' enemy-attack':''}"${atk?` onclick="Game.startWar('${k}')"`:''}>${ENAME[k]}<span class="enemy-power" style="color:#e06050">${Math.floor(s.enemies[k].p)}</span>${atk?' [可伐]':''}</span>`}).join('');
+    const wp=document.getElementById('war-panel');
+    if(s.atWar){wp.style.display='block';document.getElementById('war-header').textContent='【讨伐'+ENAME[s.atWar]+'】';document.getElementById('war-log').innerHTML=s.warLog.slice(-6).map(l=>`<div class="${l.win?'war-win':'war-lose'}">第${l.turn}回合 投${l.roll}/${l.thresh} ${l.win?'小胜':'小败'} | 敌-${l.ed} 我-${l.pd}</div>`).join('')}else{wp.style.display='none'}
+    const ap=document.getElementById('actions-panel');
+    ap.innerHTML=ACTIONS.map(a=>{const eff=s.atWar?{稳定:a.w稳定,财政:a.w财政,威望:a.w威望,兵力:a.w兵力}:{稳定:a.稳定,财政:a.财政,威望:a.威望,兵力:a.兵力};const es=`稳固${eff.稳定>=0?'+':''}${eff.稳定} 财政${eff.财政>=0?'+':''}${eff.财政} 威望${eff.威望>=0?'+':''}${eff.威望} 兵力${eff.兵力>=0?'+':''}${eff.兵力}`;return`<button class="action-btn" onclick="Game.performAction(${a.id})"><span class="act-name">${a.n}</span><span class="act-eff">${es}</span></button>`}).join('');
     this.renderOverlay();
   },
 
-  // 地图渲染
-  renderMap() {
-    const s = this.state;
-    const svg = document.getElementById('war-map');
-    // 简化七国SVG多边形
-    const shapes = {
-      han:  'M150,130 L180,120 L190,160 L175,190 L145,180 Z',
-      zhao: 'M130,15 L250,10 L260,80 L220,110 L150,110 L130,70 Z',
-      wei:  'M195,100 L270,90 L280,160 L250,195 L190,180 L185,140 Z',
-      chu:  'M100,200 L300,195 L340,300 L250,340 L120,320 L80,260 Z',
-      yan:  'M220,8 L340,5 L345,55 L290,75 L230,60 Z',
-      qi:   'M300,70 L370,55 L380,130 L350,160 L290,130 Z'
-    };
-    const labels = {
-      qin: {x:70,y:170}, han:{x:168,y:155}, zhao:{x:185,y:55}, wei:{x:235,y:145},
-      chu:{x:210,y:270}, yan:{x:285,y:35}, qi:{x:340,y:105}
-    };
-    
-    let paths = '';
-    // 秦国（玩家）
-    paths += `<path d="M30,60 L140,40 L150,120 L130,200 L100,280 L40,300 L20,200 Z" 
-      fill="#8b2020" stroke="#c06040" stroke-width="2" opacity="0.95"/>`;
-    
-    // 六国
-    for (const k of ENEMY_KEYS) {
-      if (!s.alive[k]) {
-        paths += `<path d="${shapes[k]}" fill="#1a0d04" stroke="#3a2a10" stroke-width="1" opacity="0.9"/>`;
-      } else {
-        paths += `<path d="${shapes[k]}" fill="${ENEMY_COLORS[k]}" stroke="#666" stroke-width="1" opacity="0.8"/>`;
-      }
-    }
-    
-    // 标签
-    let texts = `<text x="${labels.qin.x}" y="${labels.qin.y}" fill="#e8c860" font-size="14" font-weight="bold" text-anchor="middle">秦</text>`;
-    for (const k of ENEMY_KEYS) {
-      if (s.alive[k]) {
-        texts += `<text x="${labels[k].x}" y="${labels[k].y}" fill="#ddd" font-size="11" text-anchor="middle">${ENEMY_NAMES[k]}</text>`;
-      } else {
-        texts += `<text x="${labels[k].x}" y="${labels[k].y}" fill="#555" font-size="10" text-anchor="middle">${ENEMY_NAMES[k]}</text>`;
-      }
-    }
-    
-    // 讨伐标记
-    if (s.atWar) {
-      const l = labels[s.atWar];
-      texts += `<text x="${l.x}" y="${l.y-14}" fill="#ff4444" font-size="13" text-anchor="middle">[伐]</text>`;
-    }
-    
-    svg.innerHTML = paths + texts;
+  renderMap(){
+    const s=this.state;
+    const shapes={han:'M150,130 L180,120 L190,160 L175,190 L145,180 Z',zhao:'M130,15 L250,10 L260,80 L220,110 L150,110 L130,70 Z',wei:'M195,100 L270,90 L280,160 L250,195 L190,180 L185,140 Z',chu:'M100,200 L300,195 L340,300 L250,340 L120,320 L80,260 Z',yan:'M220,8 L340,5 L345,55 L290,75 L230,60 Z',qi:'M300,70 L370,55 L380,130 L350,160 L290,130 Z'};
+    const labels={qin:{x:70,y:170},han:{x:168,y:155},zhao:{x:185,y:55},wei:{x:235,y:145},chu:{x:210,y:270},yan:{x:285,y:35},qi:{x:340,y:105}};
+    let paths=`<path d="M30,60 L140,40 L150,120 L130,200 L100,280 L40,300 L20,200 Z" fill="#8b2020" stroke="#c06040" stroke-width="2" opacity=".95"/>`;
+    for(const k of ENEMY_KEYS)paths+=s.alive[k]?`<path d="${shapes[k]}" fill="${ECOLOR[k]}" stroke="#666" stroke-width="1" opacity=".8"/>`:`<path d="${shapes[k]}" fill="#1a0d04" stroke="#3a2a10" stroke-width="1" opacity=".9"/>`;
+    let texts=`<text x="${labels.qin.x}" y="${labels.qin.y}" fill="#e8c860" font-size="14" font-weight="bold" text-anchor="middle">秦</text>`;
+    for(const k of ENEMY_KEYS)texts+=s.alive[k]?`<text x="${labels[k].x}" y="${labels[k].y}" fill="#ddd" font-size="11" text-anchor="middle">${ENAME[k]}</text>`:`<text x="${labels[k].x}" y="${labels[k].y}" fill="#555" font-size="10" text-anchor="middle">${ENAME[k]}</text>`;
+    if(s.atWar){const l=labels[s.atWar];texts+=`<text x="${l.x}" y="${l.y-14}" fill="#ff4444" font-size="12" text-anchor="middle">[伐]</text>`}
+    document.getElementById('war-map').innerHTML=paths+texts;
   },
 
-  // 覆盖层渲染
-  renderOverlay() {
-    const ov = document.getElementById('overlay');
-    const pe = this.state.pendingEvent;
-    
-    if (!pe) { ov.classList.remove('active'); return; }
-    ov.classList.add('active');
-    
-    if (pe.type === 'notice') {
-      const ev = pe.ev;
-      document.getElementById('dialog-title').textContent = ev.isResult ? '事件结果' : ev.t;
-      document.getElementById('dialog-body').textContent = ev.d || ev.r || '';
-      document.getElementById('dialog-actions').innerHTML = 
-        `<button class="btn btn-primary" onclick="Game.dismissNotice()">继续</button>`;
-    } else if (pe.type === 'choice') {
-      const ev = pe.ev;
-      document.getElementById('dialog-title').textContent = ev.t;
-      document.getElementById('dialog-body').textContent = ev.d;
-      document.getElementById('dialog-actions').innerHTML = 
-        ev.choices.map((c,i) => 
-          `<button class="btn btn-primary" onclick="Game.handleEventChoice(${i})">${c.t}</button>`
-        ).join('');
-    } else if (pe.type === 'surrender') {
-      document.getElementById('dialog-title').textContent = pe.enemyName + '国求和';
-      document.getElementById('dialog-body').textContent = pe.enemyName+'国国力微弱，遣使求和。接受可获半收益停战；拒绝则继续讨伐。';
-      document.getElementById('dialog-actions').innerHTML = 
-        `<button class="btn" onclick="Game.handleSurrender(true)">接受求和</button>
-         <button class="btn btn-primary" onclick="Game.handleSurrender(false)">拒绝，继续讨伐</button>`;
-    }
+  renderOverlay(){
+    const ov=document.getElementById('overlay'),pe=this.state.pendingEvent;
+    if(!pe){ov.classList.remove('active');return}ov.classList.add('active');
+    if(pe.type==='notice'){document.getElementById('dialog-title').textContent=pe.ev.isResult?'事件结果':pe.ev.t;document.getElementById('dialog-body').textContent=pe.ev.d||'';document.getElementById('dialog-actions').innerHTML='<button class="btn btn-primary" onclick="Game.dismissNotice()">继续</button>'}
+    else if(pe.type==='choice'){document.getElementById('dialog-title').textContent=pe.ev.t;document.getElementById('dialog-body').textContent=pe.ev.d;document.getElementById('dialog-actions').innerHTML=pe.ev.ch.map((c,i)=>`<button class="btn btn-primary" onclick="Game.handleChoice(${i})">${c.t}</button>`).join('')}
+    else if(pe.type==='surrender'){document.getElementById('dialog-title').textContent=pe.enName+'国求和';document.getElementById('dialog-body').textContent=pe.enName+'国国力微弱，遣使求和。接受可获部分收益停战；拒绝则继续讨伐。';document.getElementById('dialog-actions').innerHTML='<button class="btn" onclick="Game.handleSurrender(true)">接受求和</button><button class="btn btn-primary" onclick="Game.handleSurrender(false)">拒绝，继续</button>'}
   },
 
-  // 结局渲染
-  renderEndScreen() {
-    const s = this.state;
-    document.getElementById('result-title').textContent = s.victory ? '天下归一' : '社稷倾覆';
-    document.getElementById('result-title').style.color = s.victory ? '#e8c860' : '#e06050';
-    
-    let statsHtml = s.victory
-      ? `玩家：${s.name} | 用时 ${s.turn} 回合 | 公元前${s.year}年<br>
-         灭国顺序：${s.conquered.map(k=>ENEMY_NAMES[k]).join(' → ')}<br>
-         最终四维：稳定${Math.floor(s.S)} 财政${Math.floor(s.F)} 威望${Math.floor(s.P)} 兵力${Math.floor(s.M)}`
-      : `玩家：${s.name} | 公元前${s.year}年覆灭<br>
-         ${s.defeatReason}<br>
-         四维：稳定${Math.floor(s.S)} 财政${Math.floor(s.F)} 威望${Math.floor(s.P)} 兵力${Math.floor(s.M)}`;
-    document.getElementById('result-stats').innerHTML = statsHtml;
-    
-    if (s.victory && s._rank) {
-      document.getElementById('result-ranking').innerHTML = 
-        `<span style="color:#e8c860">天下英雄榜第 ${s._rank} 名（共${s._total}人）</span>`;
-    } else {
-      document.getElementById('result-ranking').innerHTML = '';
-    }
-  },
-
-  // 消息闪现
-  flashMsg(msg) {
-    // 简单实现：使用状态栏
-    const el = document.getElementById('next-event-hint');
-    if (!el) return;
-    const orig = el.textContent;
-    el.textContent = msg;
-    el.style.color = '#70c070';
-    setTimeout(() => { el.textContent = orig; el.style.color = '#c08050'; }, 2000);
+  renderEndScreen(){
+    const s=this.state;
+    document.getElementById('result-title').textContent=s.victory?'天下归一':'社稷倾覆';
+    document.getElementById('result-title').style.color=s.victory?'#e8c860':'#e06050';
+    const statsHtml=s.victory?`玩家：${s.name} | 用时 ${s.turn} 回合 | 公元前${s.year}年<br>灭国顺序：${s.conquered.map(k=>ENAME[k]).join(' → ')}<br>最终四维：稳定${Math.floor(s.稳定)} 财政${Math.floor(s.财政)} 威望${Math.floor(s.威望)} 兵力${Math.floor(s.兵力)}`:`玩家：${s.name} | 公元前${s.year}年覆灭<br>${s.defeatReason}<br>四维：稳定${Math.floor(s.稳定)} 财政${Math.floor(s.财政)} 威望${Math.floor(s.威望)} 兵力${Math.floor(s.兵力)}`;
+    document.getElementById('result-stats').innerHTML=statsHtml;
+    document.getElementById('result-ranking').innerHTML=s.victory&&s._rank?`<span style="color:#e8c860">天下英雄榜第 ${s._rank} 名（共${s._total}人）</span>`:'';
   }
 };
 
-// === 屏幕切换 ===
-function showScreen(id) {
-  ['start-screen','game-screen','end-screen','leaderboard-screen'].forEach(s => {
-    document.getElementById(s).style.display = s===id?'block':'none';
-  });
-}
-
-// === 初始化 ===
-document.addEventListener('DOMContentLoaded', () => {
-  showScreen('start-screen');
-  Game.loadResumeList();
-  
-  // 回车键开始游戏
-  document.getElementById('name-input').addEventListener('keydown', e => {
-    if (e.key === 'Enter') Game.startNew();
-  });
-});
+function showScreen(id){['start-screen','game-screen','end-screen','leaderboard-screen'].forEach(s=>document.getElementById(s).style.display=s===id?'block':'none')}
+document.addEventListener('DOMContentLoaded',()=>{showScreen('start-screen');Game.loadResumeList();document.getElementById('name-input').addEventListener('keydown',e=>{if(e.key==='Enter')Game.startNew()})});
 </script>
 </body>
 </html>
