@@ -128,6 +128,8 @@ body{
 #war-log{font-size:11px;color:#8a7a5a;max-height:100px;overflow-y:auto}
 #war-log .war-win{color:#6ab86a}
 #war-log .war-lose{color:#e06050}
+.btn-peace{font-size:12px;padding:6px 14px;border-color:#6b4e1e;color:#c08050;background:linear-gradient(180deg,#2a1a08 0%,#1a0d04 100%)}
+.btn-peace:hover{border-color:#a07828;color:#e8c860}
 
 /* ===== 覆盖层弹窗 ===== */
 .overlay{
@@ -445,9 +447,9 @@ const Game={
     if(atWar)this.combatRoll();
     else this.checkInvasion(); // 非战争状态下检查敌国入侵
     this.checkDestruction();
-    this.state.turn++;this.state.month++;
-    if(this.state.month>12){this.state.month=1;this.state.year--;this.state.age++}
-    if(this.state.turn>0&&this.state.turn%12===0){this.yearlyCheck();if(this.state.gameOver){this.render();return}}
+    this.state.turn++;this.state.month+=2; // 2月/回合，加快节奏
+    if(this.state.month>12){this.state.month-=12;this.state.year--;this.state.age++}
+    if(this.state.turn>0&&this.state.turn%6===0){this.yearlyCheck();if(this.state.gameOver){this.render();return}}
     this.checkEvents();
     if(!this.state.gameOver&&this.state.conquered.length===6){this.state.gameOver=true;this.state.victory=true;this.endGame(true)}
     this.render();this.autoSave();
@@ -464,6 +466,16 @@ const Game={
     else{pd=10+rand(2,15);ed=1+rand(0,2);this.state.兵力=Math.max(0,this.state.兵力-pd);en.p=Math.max(0,Math.round(en.p)-ed)}
     this.state.warLog.push({turn:this.state.turn,roll,thresh,win,ed,pd});
     if(en.p>0&&en.p<en.i*.15){this.state.pendingEvent={type:'surrender',ek,enName:ENAME[ek]}} // 求和阈值降低到15%
+    // 讨伐覆灭：兵力归零 + 敌国尚存 → 敌国反攻灭秦
+    if(!this.state.gameOver&&this.state.兵力<=0&&en.p>0){
+      this.state.gameOver=true;this.state.victory=false;
+      this.state.defeatReason='讨伐'+ENAME[ek]+'兵败，全军覆没';
+      const stories=['秦军远征'+ENAME[ek]+'，粮道被断，全军覆没于异国他乡。咸阳门户大开，'+ENAME[ek]+'铁骑长驱直入。',
+        '将帅贪功冒进，'+ENAME[ek]+'诱敌深入，秦军陷入重围。尸横遍野，无人生还。嬴姓江山，断送在一场鲁莽的讨伐之中。',
+        ENAME[ek]+'以逸待劳，秦军久攻不下，师老兵疲。一夜间营啸溃散，'+ENAME[ek]+'乘势反击，直取咸阳。'];
+      this.state.defeatStory=stories[Math.floor(Math.random()*stories.length)];
+      this.endGame(false)
+    }
   },
 
   // 敌国入侵检测：综合国力过低 + 特定历史年份区段 → 敌国主动攻秦
@@ -579,6 +591,31 @@ const Game={
     this.state.atWar=ek;this.state.warLog=[];this.render();this.autoSave();
   },
 
+  // 主动求和：掷骰判定，成功则半收益停战
+  sueForPeace(){
+    if(!this.isAtWar()||this.state.gameOver)return;
+    const ek=this.state.atWar,en=this.state.enemies[ek];
+    const cpv=this.combinedPower(),epv=Math.round(en.p);
+    // 检定：国力越弱越难求和
+    const thresh=clamp(Math.floor(30+(cpv-epv)*.3),5,70);
+    const roll=rand(1,100),success=roll<=thresh;
+    if(success){
+      // 求和成功：半收益停战
+      this.state.稳定=clamp(this.state.稳定+2,0,100);
+      this.state.财政=clamp(this.state.财政+1,0,100);
+      this.state.威望=clamp(this.state.威望-4,0,100);
+      this.state.atWar=null;this.state.warLog=[];
+      this.state.pendingEvent={type:'notice',ev:{t:'求和成功',d:ENAME[ek]+'国接受求和。秦割地赔款，虽保社稷，然国威大损。',id:'peace_'+ek}};
+    }else{
+      // 求和失败：遭羞辱，额外惩罚
+      this.state.威望=clamp(this.state.威望-6,0,100);
+      this.state.兵力=clamp(this.state.兵力-3,0,100);
+      this.state.warLog.push({turn:this.state.turn,roll,thresh,win:false,ed:0,pd:0,isPeace:true});
+      this.state.pendingEvent={type:'notice',ev:{t:'求和被拒',d:ENAME[ek]+'国断然拒绝，嘲笑秦人无胆。使节被逐，军心受挫。',id:'peace_fail_'+ek}};
+    }
+    this.render();this.autoSave();
+  },
+
   endGame(victory){
     const fs={稳定:this.state.稳定,财政:this.state.财政,威望:this.state.威望,兵力:this.state.兵力};
     archiveGame({id:this.state.id,name:this.state.name},{turns:this.state.turn,victory,conquered:this.state.conquered,finalStats:fs});
@@ -636,7 +673,7 @@ const Game={
     this.renderMap();
     const elE=document.getElementById('enemy-list');elE.innerHTML=ENEMY_KEYS.map(k=>{if(!s.alive[k])return'';const atk=this.attackableEnemies().includes(k);return`<span class="enemy-tag${atk?' enemy-attack':''}"${atk?` onclick="Game.startWar('${k}')"`:''}>${ENAME[k]}<span class="enemy-power" style="color:#e06050">${Math.floor(s.enemies[k].p)}</span>${atk?' [可伐]':''}</span>`}).join('');
     const wp=document.getElementById('war-panel');
-    if(s.atWar){wp.style.display='block';document.getElementById('war-header').textContent='【讨伐'+ENAME[s.atWar]+'】';document.getElementById('war-log').innerHTML=s.warLog.slice(-6).map(l=>`<div class="${l.win?'war-win':'war-lose'}">第${l.turn}回合 投${l.roll}/${l.thresh} ${l.win?'小胜':'小败'} | 敌-${l.ed} 我-${l.pd}</div>`).join('')}else{wp.style.display='none'}
+    if(s.atWar){wp.style.display='block';document.getElementById('war-header').textContent='【讨伐'+ENAME[s.atWar]+'】';document.getElementById('war-log').innerHTML=s.warLog.slice(-6).map(l=>l.isPeace?`<div class="war-lose">第${l.turn}回合 求和遭拒（投${l.roll}/${l.thresh}）</div>`:`<div class="${l.win?'war-win':'war-lose'}">第${l.turn}回合 投${l.roll}/${l.thresh} ${l.win?'小胜':'小败'} | 敌-${l.ed} 我-${l.pd}</div>`).join('')+'<div style="text-align:center;margin-top:8px"><button class="btn btn-peace" onclick="Game.sueForPeace()">遣使求和</button></div>'}else{wp.style.display='none'}
     const ap=document.getElementById('actions-panel');
     ap.innerHTML=ACTIONS.map(a=>{const eff=s.atWar?{稳定:a.w稳定,财政:a.w财政,威望:a.w威望,兵力:a.w兵力}:{稳定:a.稳定,财政:a.财政,威望:a.威望,兵力:a.兵力};const es=`稳固${eff.稳定>=0?'+':''}${eff.稳定} 财政${eff.财政>=0?'+':''}${eff.财政} 威望${eff.威望>=0?'+':''}${eff.威望} 兵力${eff.兵力>=0?'+':''}${eff.兵力}`;return`<button class="action-btn" onclick="Game.performAction(${a.id})"><span class="act-name">${a.n}</span><span class="act-eff">${es}</span></button>`}).join('');
     this.renderOverlay();
