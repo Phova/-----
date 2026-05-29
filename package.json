@@ -1,0 +1,12 @@
+{
+  "name": "wo-shi-qin-shi-huang",
+  "version": "1.0.0",
+  "description": "《我是秦始皇》Web策略游戏",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.0"
+  }
+}

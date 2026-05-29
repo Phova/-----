@@ -1,0 +1,120 @@
+{
+  "mpqxpiorj2op": {
+    "id": "mpqxpiorj2op",
+    "name": "测试玩家",
+    "startTime": 1780059907035,
+    "state": {
+      "name": "测试玩家",
+      "age": 13,
+      "year": 247,
+      "month": 1,
+      "turn": 0,
+      "S": 0,
+      "F": 0,
+      "P": 30,
+      "M": 100,
+      "test": true,
+      "enemies": {
+        "han": {
+          "power": 45,
+          "initPower": 45
+        },
+        "zhao": {
+          "power": 82,
+          "initPower": 82
+        },
+        "wei": {
+          "power": 65,
+          "initPower": 65
+        },
+        "chu": {
+          "power": 92,
+          "initPower": 92
+        },
+        "yan": {
+          "power": 55,
+          "initPower": 55
+        },
+        "qi": {
+          "power": 72,
+          "initPower": 72
+        }
+      },
+      "alive": {
+        "han": true,
+        "zhao": true,
+        "wei": true,
+        "chu": true,
+        "yan": true,
+        "qi": true
+      },
+      "conquered": [],
+      "eventsTriggered": [],
+      "warLog": [],
+      "lastAction": "招募兵士"
+    },
+    "lastSaved": 1780060304962,
+    "completed": false
+  },
+  "mpqxy7jr3riq": {
+    "id": "mpqxy7jr3riq",
+    "name": "HU",
+    "startTime": 1780060312503,
+    "state": {
+      "name": "HU",
+      "age": 13,
+      "year": 247,
+      "month": 12,
+      "turn": 11,
+      "S": 0,
+      "F": 0,
+      "P": 52,
+      "M": 100,
+      "enemies": {
+        "han": {
+          "power": 45,
+          "initPower": 45
+        },
+        "zhao": {
+          "power": 82,
+          "initPower": 82
+        },
+        "wei": {
+          "power": 65,
+          "initPower": 65
+        },
+        "chu": {
+          "power": 92,
+          "initPower": 92
+        },
+        "yan": {
+          "power": 55,
+          "initPower": 55
+        },
+        "qi": {
+          "power": 72,
+          "initPower": 72
+        }
+      },
+      "alive": {
+        "han": true,
+        "zhao": true,
+        "wei": true,
+        "chu": true,
+        "yan": true,
+        "qi": true
+      },
+      "atWar": null,
+      "conquered": [],
+      "eventsTriggered": [],
+      "pendingEvent": null,
+      "warLog": [],
+      "gameOver": false,
+      "victory": false,
+      "defeatReason": null,
+      "lastAction": "招募兵士"
+    },
+    "lastSaved": 1780060341217,
+    "completed": false
+  }
+}

@@ -1,0 +1,22 @@
+[
+  {
+    "id": "mpqycxqqk3d3",
+    "name": "HU",
+    "turns": 65,
+    "conquered": [
+      "han",
+      "zhao",
+      "wei",
+      "chu",
+      "yan",
+      "qi"
+    ],
+    "finalStats": {
+      "S": 85,
+      "F": 60,
+      "P": 100,
+      "M": 100
+    },
+    "completedAt": 1780061193631
+  }
+]
