@@ -145,6 +145,7 @@ body{
 #end-screen{display:none;text-align:center;padding:24px 0;animation:fadeIn .4s ease}
 #end-screen .result-title{font-size:32px;margin-bottom:12px}
 #end-screen .result-stats{font-size:13px;line-height:1.8;margin-bottom:16px}
+#end-screen .defeat-story{font-size:14px;line-height:1.9;color:#e8c860;margin:12px 0;padding:12px 16px;background:rgba(160,40,40,.08);border-left:3px solid #8b1a1a;border-radius:4px;text-align:left;font-style:italic}
 
 #leaderboard-screen{display:none;animation:fadeIn .4s ease}
 #leaderboard-screen table{width:100%;border-collapse:collapse;font-size:12px}
@@ -350,6 +351,25 @@ function clamp(v,mn,mx){return Math.max(mn,Math.min(mx,v))}
 function cp(st){return st.兵力*1.0+st.稳定*.2+st.财政*.1+st.威望*.3}
 function dangerT(cLen){return{稳定:20+cLen*5,财政:15+cLen*5,威望:15+cLen*5,兵力:15+cLen*5}}
 
+// 覆灭结局小故事——按失败类型匹配
+const DEFEAT_STORIES={
+  稳定:[
+    '苛政猛于虎，黔首不堪其苦。关中遍地烽火，戍卒叫、函谷举，大秦基业崩于内乱。',
+    '秦法严苛，民力已竭。泗上亭长出身的刘邦斩白蛇起义，六国旧贵族趁势复燃，大秦二世而亡。',
+    '骊山陵、长城、驰道……万民疲于徭役。陈胜吴广揭竿而起，天下云集响应，嬴姓江山轰然倒塌。'
+  ],
+  财政:[
+    '府库如洗，百官俸禄无着。函谷关外列国虎视，关内饥民相食。无财不聚兵，无粮不养士，大秦在饥寒中分崩离析。',
+    '国库枯竭，军士粮饷断绝。戍边将士闻讯溃散，长城防线形同虚设。列国趁虚而入，咸阳城破只在旦夕。',
+    '连年征战耗空国力，赋税已征至十年之后。百姓鬻儿卖女，朝堂却无钱发俸。大厦将倾，无人愿守。'
+  ],
+  威望:[
+    '王权旁落，政令不出咸阳宫。吕不韦余党与宗室勾连，权臣逼宫，少年秦王沦为阶下之囚。嬴姓江山，名存实亡。',
+    '诸侯视秦如无物，六国使节耻于入咸阳。朝中无人可托，军中无人可用。孤家寡人，终被天下所弃。',
+    '天下共主之威荡然无存。列国合纵伐秦，朝中无人敢战、无人愿战。咸阳城门大开之日，便是秦祀断绝之时。'
+  ]
+};
+
 // 敌国入侵条件：特定历史年份区段 + 综合国力过低
 const INVASION_RANGES=[
   {startY:236,endY:234,threshold:55,enemy:'zhao',desc:'赵将庞煖趁秦国内不稳，率边骑南下攻秦'},
@@ -373,7 +393,7 @@ const Game={
       alive:Object.fromEntries(ENEMY_KEYS.map(k=>[k,true])),
       atWar:null,conquered:[],eventsTriggered:[],pendingEvent:null,warLog:[],
       lastInvasionTurn:-12, // 入侵冷却——开局12回合内不受入侵
-      gameOver:false,victory:false,defeatReason:null
+      gameOver:false,victory:false,defeatReason:null,defeatStory:null
     }
   },
 
@@ -490,12 +510,20 @@ const Game={
   },
 
   yearlyCheck(){
-    const dt=dangerT(this.state.conquered.length),rs=[];
-    if(this.state.稳定<dt.稳定)rs.push('稳定度仅'+Math.floor(this.state.稳定));
-    if(this.state.财政<dt.财政)rs.push('府库空虚(财政'+Math.floor(this.state.财政)+')');
-    if(this.state.威望<dt.威望)rs.push('威望扫地(仅'+Math.floor(this.state.威望)+')');
-    if(this.state.兵力<dt.兵力)rs.push('无可用之兵(兵力'+Math.floor(this.state.兵力)+')');
-    if(rs.length>0){this.state.gameOver=true;this.state.victory=false;this.state.defeatReason=rs.join('；');this.endGame(false)}
+    const dt=dangerT(this.state.conquered.length),rs=[],keys=[];
+    if(this.state.稳定<dt.稳定){rs.push('稳定度仅'+Math.floor(this.state.稳定));keys.push('稳定')}
+    if(this.state.财政<dt.财政){rs.push('府库空虚(财政'+Math.floor(this.state.财政)+')');keys.push('财政')}
+    if(this.state.威望<dt.威望){rs.push('威望扫地(仅'+Math.floor(this.state.威望)+')');keys.push('威望')}
+    // 兵力过低不再导致覆灭——兵微将寡尚可周旋，内政崩坏则无力回天
+    if(rs.length>0){
+      this.state.gameOver=true;this.state.victory=false;
+      this.state.defeatReason=rs.join('；');
+      // 随机取一个失败类型的小故事
+      const pk=keys[Math.floor(Math.random()*keys.length)];
+      const stories=DEFEAT_STORIES[pk];
+      this.state.defeatStory=stories[Math.floor(Math.random()*stories.length)];
+      this.endGame(false)
+    }
   },
 
   checkEvents(){
@@ -638,7 +666,13 @@ const Game={
     const s=this.state;
     document.getElementById('result-title').textContent=s.victory?'天下归一':'社稷倾覆';
     document.getElementById('result-title').style.color=s.victory?'#e8c860':'#e06050';
-    const statsHtml=s.victory?`玩家：${s.name} | 用时 ${s.turn} 回合 | 公元前${s.year}年<br>灭国顺序：${s.conquered.map(k=>ENAME[k]).join(' → ')}<br>最终四维：稳定${Math.floor(s.稳定)} 财政${Math.floor(s.财政)} 威望${Math.floor(s.威望)} 兵力${Math.floor(s.兵力)}`:`玩家：${s.name} | 公元前${s.year}年覆灭<br>${s.defeatReason}<br>四维：稳定${Math.floor(s.稳定)} 财政${Math.floor(s.财政)} 威望${Math.floor(s.威望)} 兵力${Math.floor(s.兵力)}`;
+    let statsHtml;
+    if(s.victory){
+      statsHtml=`玩家：${s.name} | 用时 ${s.turn} 回合 | 公元前${s.year}年<br>灭国顺序：${s.conquered.map(k=>ENAME[k]).join(' → ')}<br>最终四维：稳定${Math.floor(s.稳定)} 财政${Math.floor(s.财政)} 威望${Math.floor(s.威望)} 兵力${Math.floor(s.兵力)}`;
+    }else{
+      const story=s.defeatStory?`<div class="defeat-story">${s.defeatStory}</div>`:'';
+      statsHtml=`玩家：${s.name} | 公元前${s.year}年覆灭<br>${s.defeatReason}${story}<br>四维：稳定${Math.floor(s.稳定)} 财政${Math.floor(s.财政)} 威望${Math.floor(s.威望)} 兵力${Math.floor(s.兵力)}`;
+    }
     document.getElementById('result-stats').innerHTML=statsHtml;
     document.getElementById('result-ranking').innerHTML=s.victory&&s._rank?`<span style="color:#e8c860">天下英雄榜第 ${s._rank} 名（共${s._total}人）</span>`:'';
   }
