@@ -211,6 +211,12 @@ body{
   <div class="card mb-8" style="text-align:center">
     <span style="font-size:13px;color:#8a7a5a">综合国力</span>
     <span style="font-size:17px;font-weight:700;color:#e8c860;margin-left:8px" id="combined-power">44</span>
+    <div style="font-size:10px;color:#6a5a3a;margin-top:2px" id="power-formula"></div>
+  </div>
+
+  <div class="card mb-12" id="warning-panel" style="display:none">
+    <div style="font-size:12px;color:#c08050;margin-bottom:4px">⚠ 预警</div>
+    <div id="warning-content" style="font-size:11px;line-height:1.6;color:#8a7a5a"></div>
   </div>
 
   <div class="card mb-8" id="map-panel">
@@ -353,6 +359,29 @@ function clamp(v,mn,mx){return Math.max(mn,Math.min(mx,v))}
 function cp(st){return st.兵力*1.0+st.稳定*.2+st.财政*.1+st.威望*.3}
 function dangerT(cLen){return{稳定:20+cLen*5,财政:15+cLen*5,威望:15+cLen*5,兵力:15+cLen*5}}
 
+// 操作效果倍率：随灭国进度递增——前期政令难行，后期势如破竹
+function effectMultiplier(conqueredCount){
+  return 0.7+conqueredCount*0.1; // 0→0.7, 1→0.8, ..., 5→1.2, 6→1.3
+}
+
+// 敌国国力历史曲线：按年份返回该国当前国力上限（区间：nextY < year ≤ pts[i][0]）
+function enemyBaseYearPower(key,year){
+  const curves={
+    han:[  [247,55],[240,50],[236,45],[233,40],[230,0] ],
+    zhao:[ [247,88],[240,85],[236,82],[233,88],[232,86],[230,80],[229,70],[228,0] ],
+    wei:[  [247,70],[240,65],[236,62],[233,60],[230,55],[225,0] ],
+    chu:[  [247,100],[240,98],[236,95],[233,92],[230,90],[227,85],[225,95],[224,80],[223,0] ],
+    yan:[  [247,62],[240,60],[236,58],[233,55],[230,55],[227,50],[226,40],[225,35],[222,0] ],
+    qi:[   [247,80],[240,78],[236,75],[233,72],[230,70],[227,68],[225,65],[222,62],[221,0] ]
+  };
+  const pts=curves[key];if(!pts)return 60;
+  for(let i=0;i<pts.length;i++){
+    const nextY=(i+1<pts.length)?pts[i+1][0]:-1;
+    if(year<=pts[i][0]&&year>nextY)return pts[i][1];
+  }
+  return pts[0]?.[1]||60;
+}
+
 // 覆灭结局小故事——按失败类型匹配
 const DEFEAT_STORIES={
   稳定:[
@@ -388,11 +417,16 @@ const Game={
   genId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)},
 
   initState(name){
+    // 使用动态初始敌国国力
+    const enemies={};
+    for(const k of ENEMY_KEYS){
+      const p=enemyBaseYearPower(k,247);
+      enemies[k]={p,i:p};
+    }
     return{
       id:this.genId(),name,age:13,year:247,month:1,turn:0,
       稳定:45,财政:35,威望:20,兵力:30, // 大幅降低初始值
-      enemies:JSON.parse(JSON.stringify(INIT_ENEMIES)),
-      alive:Object.fromEntries(ENEMY_KEYS.map(k=>[k,true])),
+      enemies,alive:Object.fromEntries(ENEMY_KEYS.map(k=>[k,true])),
       atWar:null,conquered:[],eventsTriggered:[],pendingEvent:null,warLog:[],
       lastInvasionTurn:-12, // 入侵冷却——开局12回合内不受入侵
       gameOver:false,victory:false,defeatReason:null,defeatStory:null
@@ -433,13 +467,18 @@ const Game={
     if(this.state.gameOver||this.state.pendingEvent)return;
     const act=ACTIONS[aid],atWar=this.isAtWar();
     const keys=['稳定','财政','威望','兵力'];
-    const eff=atWar?{稳定:act.w稳定,财政:act.w财政,威望:act.w威望,兵力:act.w兵力}:{稳定:act.稳定,财政:act.财政,威望:act.威望,兵力:act.兵力};
-    for(const k of keys)eff[k]+=rand(-2,2);
+    const mult=effectMultiplier(this.state.conquered.length); // 动态倍率
+    const baseEff=atWar?{稳定:act.w稳定,财政:act.w财政,威望:act.w威望,兵力:act.w兵力}:{稳定:act.稳定,财政:act.财政,威望:act.威望,兵力:act.兵力};
+    const eff={};
+    for(const k of keys)eff[k]=Math.floor(baseEff[k]*mult)+rand(-2,2);
     for(const k of keys)this.state[k]=clamp(this.state[k]+eff[k],0,100);
 
-    // 敌国恢复（未在讨伐中的敌方每回合缓慢恢复，整数增量避免浮点）
+    // 更新敌国国力上限 + 恢复（未在讨伐中的敌方每回合缓慢恢复）
     for(const k of ENEMY_KEYS){
-      if(this.state.alive[k]&&this.state.atWar!==k){
+      if(!this.state.alive[k])continue;
+      // 动态刷新上限
+      this.state.enemies[k].i=enemyBaseYearPower(k,this.state.year);
+      if(this.state.atWar!==k){
         this.state.enemies[k].p=Math.min(this.state.enemies[k].i,this.state.enemies[k].p+rand(0,2));
       }
     }
@@ -668,14 +707,46 @@ const Game={
     const ut=EVENTS.filter(e=>!s.eventsTriggered.includes(e.id));
     const ne=ut.length>0?ut.reduce((a,b)=>a.y>b.y?a:b):null;
     document.getElementById('next-event-hint').textContent=ne?`下次大事：公元前${ne.y}年 · ${ne.t}`:'';
-    for(const k of['稳定','财政','威望','兵力']){document.getElementById('stat-'+k).textContent=Math.floor(s[k]);document.getElementById('bar-'+k).style.width=Math.min(s[k],100)+'%'}
-    document.getElementById('combined-power').textContent=Math.floor(cp(s));
+    const cpv=Math.floor(cp(s));
+    const dt=dangerT(s.conquered.length);
+    for(const k of['稳定','财政','威望','兵力']){
+      document.getElementById('stat-'+k).textContent=Math.floor(s[k]);
+      document.getElementById('bar-'+k).style.width=Math.min(s[k],100)+'%';
+      // 低于年度考核线 → 颜色变红
+      const dtk=dt[k];const inDanger=dtk!==undefined&&s[k]<dtk;
+      document.getElementById('stat-'+k).style.color=inDanger?'#e06050':(k==='稳定'?'#6ab86a':k==='财政'?'#c8a840':k==='威望'?'#9070c8':'#d85850');
+    }
+    document.getElementById('combined-power').textContent=cpv;
+    // 国力公式拆解展示
+    document.getElementById('power-formula').innerHTML=`M(${Math.floor(s.兵力)})×1.0 + S(${Math.floor(s.稳定)})×0.2 + F(${Math.floor(s.财政)})×0.1 + P(${Math.floor(s.威望)})×0.3 = ${cpv}`;
+
+    // 预警面板
+    const warns=[];
+    const checks=[];
+    if(s.稳定<dt.稳定)checks.push(`稳定${Math.floor(s.稳定)}<${dt.稳定}`);
+    if(s.财政<dt.财政)checks.push(`财政${Math.floor(s.财政)}<${dt.财政}`);
+    if(s.威望<dt.威望)checks.push(`威望${Math.floor(s.威望)}<${dt.威望}`);
+    if(checks.length>0)warns.push(`<span style="color:#e06050">年度考核危险：${checks.join('、')}</span>`);
+    // 入侵风险
+    const yr=s.year;
+    for(const r of INVASION_RANGES){
+      if(yr<=r.startY&&yr>=r.endY&&cpv<r.threshold){
+        warns.push(`<span style="color:#e06050">入侵风险：公元前${yr}年处于${r.startY}-${r.endY}BC区段，国力${cpv}<${r.threshold}，${r.enemy?ENAME[r.enemy]:'列国'}可能来犯</span>`);
+        break;
+      }
+    }
+    const wpnl=document.getElementById('warning-panel');
+    if(warns.length>0){
+      wpnl.style.display='block';
+      document.getElementById('warning-content').innerHTML=warns.join('<br>');
+    }else{wpnl.style.display='none'}
     this.renderMap();
     const elE=document.getElementById('enemy-list');elE.innerHTML=ENEMY_KEYS.map(k=>{if(!s.alive[k])return'';const atk=this.attackableEnemies().includes(k);return`<span class="enemy-tag${atk?' enemy-attack':''}"${atk?` onclick="Game.startWar('${k}')"`:''}>${ENAME[k]}<span class="enemy-power" style="color:#e06050">${Math.floor(s.enemies[k].p)}</span>${atk?' [可伐]':''}</span>`}).join('');
     const wp=document.getElementById('war-panel');
     if(s.atWar){wp.style.display='block';document.getElementById('war-header').textContent='【讨伐'+ENAME[s.atWar]+'】';document.getElementById('war-log').innerHTML=s.warLog.slice(-6).map(l=>l.isPeace?`<div class="war-lose">第${l.turn}回合 求和遭拒（投${l.roll}/${l.thresh}）</div>`:`<div class="${l.win?'war-win':'war-lose'}">第${l.turn}回合 投${l.roll}/${l.thresh} ${l.win?'小胜':'小败'} | 敌-${l.ed} 我-${l.pd}</div>`).join('')+'<div style="text-align:center;margin-top:8px"><button class="btn btn-peace" onclick="Game.sueForPeace()">遣使求和</button></div>'}else{wp.style.display='none'}
     const ap=document.getElementById('actions-panel');
-    ap.innerHTML=ACTIONS.map(a=>{const eff=s.atWar?{稳定:a.w稳定,财政:a.w财政,威望:a.w威望,兵力:a.w兵力}:{稳定:a.稳定,财政:a.财政,威望:a.威望,兵力:a.兵力};const es=`稳固${eff.稳定>=0?'+':''}${eff.稳定} 财政${eff.财政>=0?'+':''}${eff.财政} 威望${eff.威望>=0?'+':''}${eff.威望} 兵力${eff.兵力>=0?'+':''}${eff.兵力}`;return`<button class="action-btn" onclick="Game.performAction(${a.id})"><span class="act-name">${a.n}</span><span class="act-eff">${es}</span></button>`}).join('');
+    const mult=effectMultiplier(s.conquered.length);
+    ap.innerHTML=ACTIONS.map(a=>{const baseEff=s.atWar?{稳定:a.w稳定,财政:a.w财政,威望:a.w威望,兵力:a.w兵力}:{稳定:a.稳定,财政:a.财政,威望:a.威望,兵力:a.兵力};const eff={};for(const k of['稳定','财政','威望','兵力'])eff[k]=Math.floor(baseEff[k]*mult);const es=`稳固${eff.稳定>=0?'+':''}${eff.稳定} 财政${eff.财政>=0?'+':''}${eff.财政} 威望${eff.威望>=0?'+':''}${eff.威望} 兵力${eff.兵力>=0?'+':''}${eff.兵力}${mult!==1?' <span style="font-size:9px;color:#8a7a5a">×'+mult.toFixed(1)+'</span>':''}`;return`<button class="action-btn" onclick="Game.performAction(${a.id})"><span class="act-name">${a.n}</span><span class="act-eff">${es}</span></button>`}).join('');
     this.renderOverlay();
   },
 
