@@ -497,7 +497,7 @@ const Game={
     if(!this.state.actionHistory)this.state.actionHistory=[];
     this.state.actionHistory.push({
       turn:this.state.turn,action:act.n,effects:{...eff},
-      year:this.state.year,month:this.state.month,atWar,mult:+mult.toFixed(1)
+      year:this.state.year,month:this.state.month,atWar:this.state.atWar,mult:+mult.toFixed(1)
     });
 
     // 更新敌国国力上限 + 恢复（未在讨伐中的敌方每回合缓慢恢复）
@@ -750,7 +750,7 @@ const Game={
             <td style="padding:5px 8px;text-align:center;font-size:11px;color:#8a7a5a">#${i+1}</td>
             <td style="padding:5px 8px;font-size:11px;color:#e8d5a0">${r.turns}回合</td>
             <td style="padding:5px 8px;font-size:11px;color:#6a5a3a">灭${(r.conquered||[]).length}/6</td>
-            <td style="padding:5px 8px;font-size:10px;color:#5a4a3a;text-align:right">${r.completedAt?new Date(r.completedAt).toLocaleDateString():'旧档'}</td>
+            <td style="padding:5px 8px;font-size:10px;color:#5a4a3a;text-align:right">${r.completedAt?new Date(r.completedAt).toLocaleString():'旧档'}</td>
             <td style="padding:5px 8px;text-align:center;font-size:10px;color:#a07828">▶</td></tr>`;
           // 操作记录（默认隐藏）
           html+=`<tr class="lb-action-log" id="${rid}"><td colspan="5">`;
@@ -761,7 +761,7 @@ const Game={
             html+='<table class="ah-table"><thead><tr><th>回合</th><th>年份</th><th>操作</th><th>效果</th><th>倍率</th></tr></thead><tbody>';
             for(const a of ah){
               const effStr=Object.entries(a.effects).map(([k,v])=>k+(v>=0?'+':'')+v).join(' ');
-              html+=`<tr><td>${a.turn}</td><td>公元前${a.year}年${a.month}月</td><td>${a.action}${a.atWar?' ⚔':''}</td><td>${effStr}</td><td>×${a.mult}</td></tr>`;
+              html+=`<tr><td>${a.turn}</td><td>公元前${a.year}年${a.month}月</td><td>${a.action}${a.atWar?' ⚔ '+ENAME[a.atWar]:''}</td><td>${effStr}</td><td>×${a.mult}</td></tr>`;
             }
             html+='</tbody></table>';
           }
@@ -883,10 +883,10 @@ const Game={
     let ahHtml='';
     if(ah.length>0){
       const recent=ah.slice(-8).reverse();
-      ahHtml='<div class="card mb-8" style="margin-top:12px;text-align:left"><div style="font-size:13px;color:#e8c860;margin-bottom:6px;cursor:pointer" onclick="var t=this.nextElementSibling;t.style.display=t.style.display==\'none\'?\'block\':\'none\'">📜 本局操作记录 (共'+ah.length+'回合) <span style="font-size:10px;color:#a07828">展开</span></div><div style="display:none"><table class="ah-table"><thead><tr><th>回合</th><th>操作</th><th>效果</th><th>倍率</th></tr></thead><tbody>';
+      ahHtml='<div class="card mb-8" style="margin-top:12px;text-align:left"><div style="font-size:13px;color:#e8c860;margin-bottom:6px;cursor:pointer" onclick="var t=this.nextElementSibling;t.style.display=t.style.display==\'none\'?\'block\':\'none\'">本局操作记录 (共'+ah.length+'回合) <span style="font-size:10px;color:#a07828">展开</span></div><div style="display:none"><table class="ah-table"><thead><tr><th>回合</th><th>操作</th><th>效果</th><th>倍率</th></tr></thead><tbody>';
       for(const a of recent){
         const effStr=Object.entries(a.effects).map(([k,v])=>k+(v>=0?'+':'')+v).join(' ');
-        ahHtml+=`<tr><td>${a.turn}</td><td>${a.action}${a.atWar?' ⚔':''}</td><td>${effStr}</td><td>×${a.mult}</td></tr>`;
+        ahHtml+=`<tr><td>${a.turn}</td><td>${a.action}${a.atWar?' ⚔ '+ENAME[a.atWar]:''}</td><td>${effStr}</td><td>×${a.mult}</td></tr>`;
       }
       ahHtml+='</tbody></table></div></div>';
     }
