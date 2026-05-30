@@ -154,6 +154,26 @@ body{
 #leaderboard-screen th,#leaderboard-screen td{padding:7px 8px;text-align:center;border-bottom:1px solid #2a1808}
 #leaderboard-screen th{color:#e8c860;font-weight:700;border-bottom:2px solid #5a3e1a}
 .rank-1{color:#ffd700}.rank-2{color:#c0c0c0}.rank-3{color:#cd7f32}
+/* 排行榜折叠 */
+.lb-group-row{cursor:pointer;transition:background .15s;background:#1e1208}
+.lb-group-row:hover{background:#2a1a08}
+.lb-group-row td{padding:9px 8px;font-weight:700}
+.lb-toggle{display:inline-block;width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;color:#a07828;border:1px solid #3d2a0c;border-radius:3px;margin-right:4px;transition:transform .2s}
+.lb-toggle.open{transform:rotate(90deg)}
+.lb-sub{display:none}
+.lb-sub.show{display:table-row}
+.lb-sub td{padding:5px 8px;font-size:11px;color:#8a7a5a;background:#171008;border-bottom:1px solid #1e140c}
+.lb-sub-record{cursor:pointer}
+.lb-sub-record:hover{background:#241808!important}
+.lb-action-log{display:none}
+.lb-action-log.show{display:table-row}
+.lb-action-log td{padding:0 8px 0 32px;background:#0f0a04;font-size:10px}
+.lb-action-log .ah-table{width:100%;border-collapse:collapse;margin:4px 0}
+.lb-action-log .ah-table th,.lb-action-log .ah-table td{padding:2px 6px;text-align:center;font-size:10px;background:transparent;border-bottom:1px solid #1a1008}
+.lb-action-log .ah-table th{color:#6a5a3a;font-weight:700}
+.lb-action-none{color:#5a4a3a;font-style:italic;text-align:center;padding:6px}
+.lb-summary{font-size:11px;color:#6a5a3a}
+.lb-summary span{color:#e8d5a0}
 
 /* ===== 响应式 ===== */
 @media(max-width:640px){
@@ -284,7 +304,7 @@ function upsertSave(s){
 function removeSave(id){setSaves(getSaves().filter(s=>s.id!==id))}
 function archiveGame(save,result){
   removeSave(save.id);const a=getArchive();
-  a.push({id:save.id,name:save.name,turns:result.turns,result:result.victory?'victory':'defeat',conquered:result.conquered||[],finalStats:result.finalStats||{},date:Date.now()});
+  a.push({id:save.id,name:save.name,turns:result.turns,result:result.victory?'victory':'defeat',conquered:result.conquered||[],finalStats:result.finalStats||{},actionHistory:result.actionHistory||[],date:Date.now()});
   if(a.length>50)a.splice(0,a.length-50);setArchive(a)
 }
 
@@ -427,7 +447,7 @@ const Game={
       id:this.genId(),name,age:13,year:247,month:1,turn:0,
       稳定:45,财政:35,威望:20,兵力:30, // 大幅降低初始值
       enemies,alive:Object.fromEntries(ENEMY_KEYS.map(k=>[k,true])),
-      atWar:null,conquered:[],eventsTriggered:[],pendingEvent:null,warLog:[],
+      atWar:null,conquered:[],eventsTriggered:[],pendingEvent:null,warLog:[],actionHistory:[],
       lastInvasionTurn:-12, // 入侵冷却——开局12回合内不受入侵
       gameOver:false,victory:false,defeatReason:null,defeatStory:null
     }
@@ -472,6 +492,13 @@ const Game={
     const eff={};
     for(const k of keys)eff[k]=Math.floor(baseEff[k]*mult)+rand(-2,2);
     for(const k of keys)this.state[k]=clamp(this.state[k]+eff[k],0,100);
+
+    // 操作历史记录
+    if(!this.state.actionHistory)this.state.actionHistory=[];
+    this.state.actionHistory.push({
+      turn:this.state.turn,action:act.n,effects:{...eff},
+      year:this.state.year,month:this.state.month,atWar,mult:+mult.toFixed(1)
+    });
 
     // 更新敌国国力上限 + 恢复（未在讨伐中的敌方每回合缓慢恢复）
     for(const k of ENEMY_KEYS){
@@ -657,9 +684,10 @@ const Game={
 
   endGame(victory){
     const fs={稳定:this.state.稳定,财政:this.state.财政,威望:this.state.威望,兵力:this.state.兵力};
-    archiveGame({id:this.state.id,name:this.state.name},{turns:this.state.turn,victory,conquered:this.state.conquered,finalStats:fs});
+    const ah=this.state.actionHistory||[];
+    archiveGame({id:this.state.id,name:this.state.name},{turns:this.state.turn,victory,conquered:this.state.conquered,finalStats:fs,actionHistory:ah});
     if(victory){
-      this.api('/api/leaderboard',{id:this.state.id,name:this.state.name,turns:this.state.turn,conquered:this.state.conquered,finalStats:fs})
+      this.api('/api/leaderboard',{id:this.state.id,name:this.state.name,turns:this.state.turn,conquered:this.state.conquered,finalStats:fs,actionHistory:ah})
         .then(d=>{this.state._rank=d.rank;this.state._total=d.total;this.renderEndScreen()})
         .catch(()=>{this.state._rank='?';this.state._total='?'});
     }
@@ -690,8 +718,75 @@ const Game={
     showScreen('leaderboard-screen');
     try{const lb=await this.api('/api/leaderboard');const el=document.getElementById('leaderboard-table');
       if(lb.length===0){el.innerHTML='<div style="text-align:center;color:#8a7a5a">尚无英雄上榜</div>';return}
-      el.innerHTML='<table><thead><tr><th>排名</th><th>名号</th><th>回合数</th><th>灭国</th></tr></thead><tbody>'+lb.map((e,i)=>{const rc=i===0?'rank-1':i===1?'rank-2':i===2?'rank-3':'';return`<tr><td class="${rc}">${i+1}</td><td>${e.name}</td><td>${e.turns}</td><td>${(e.conquered||[]).length}/6</td></tr>`}).join('')+'</tbody></table>'}
-    catch(e){}
+      // 按 name 分组
+      const groups=new Map();
+      for(const e of lb){
+        if(!groups.has(e.name))groups.set(e.name,[]);
+        groups.get(e.name).push(e);
+      }
+      // 按组内最佳成绩排序
+      const sorted=[...groups.entries()].sort((a,b)=>{
+        const aBest=Math.min(...a[1].map(x=>x.turns));
+        const bBest=Math.min(...b[1].map(x=>x.turns));
+        return aBest-bBest;
+      });
+      let html='<table><thead><tr><th>排名</th><th>名号</th><th>最佳</th><th>次数</th></tr></thead><tbody>';
+      let rank=0;
+      for(const [name,records] of sorted){
+        rank++;
+        const best=records.reduce((a,b)=>a.turns<=b.turns?a:b);
+        const rc=rank===1?'rank-1':rank===2?'rank-2':rank===3?'rank-3':'';
+        const gid='grp'+rank;
+        html+=`<tr class="lb-group-row" onclick="Game.toggleGroup('${gid}')">
+          <td class="${rc}"><span class="lb-toggle" id="${gid}-tgl">▶</span>${rank}</td>
+          <td>${name}</td><td>${best.turns}回合</td><td>${records.length}</td></tr>`;
+        // 子记录（默认隐藏）
+        html+=`<tr class="lb-sub" id="${gid}-sub"><td colspan="4">
+          <table style="width:100%;border-collapse:collapse">`;
+        records.sort((a,b)=>a.turns-b.turns);
+        for(let i=0;i<records.length;i++){
+          const r=records[i];const rid=gid+'_r'+i;
+          html+=`<tr class="lb-sub-record" onclick="event.stopPropagation();Game.toggleRecord('${rid}')">
+            <td style="padding:5px 8px;text-align:center;font-size:11px;color:#8a7a5a">#${i+1}</td>
+            <td style="padding:5px 8px;font-size:11px;color:#e8d5a0">${r.turns}回合</td>
+            <td style="padding:5px 8px;font-size:11px;color:#6a5a3a">灭${(r.conquered||[]).length}/6</td>
+            <td style="padding:5px 8px;font-size:10px;color:#5a4a3a;text-align:right">${r.completedAt?new Date(r.completedAt).toLocaleDateString():'旧档'}</td>
+            <td style="padding:5px 8px;text-align:center;font-size:10px;color:#a07828">▶</td></tr>`;
+          // 操作记录（默认隐藏）
+          html+=`<tr class="lb-action-log" id="${rid}"><td colspan="5">`;
+          const ah=r.actionHistory||[];
+          if(ah.length===0){
+            html+='<div class="lb-action-none">无操作记录（旧版数据）</div>';
+          }else{
+            html+='<table class="ah-table"><thead><tr><th>回合</th><th>年份</th><th>操作</th><th>效果</th><th>倍率</th></tr></thead><tbody>';
+            for(const a of ah){
+              const effStr=Object.entries(a.effects).map(([k,v])=>k+(v>=0?'+':'')+v).join(' ');
+              html+=`<tr><td>${a.turn}</td><td>公元前${a.year}年${a.month}月</td><td>${a.action}${a.atWar?' ⚔':''}</td><td>${effStr}</td><td>×${a.mult}</td></tr>`;
+            }
+            html+='</tbody></table>';
+          }
+          html+='</td></tr>';
+        }
+        html+='</table></td></tr>';
+      }
+      html+='</tbody></table>';
+      el.innerHTML=html;
+    }catch(e){}
+  },
+
+  toggleGroup(gid){
+    const sub=document.getElementById(gid+'-sub');
+    const tgl=document.getElementById(gid+'-tgl');
+    if(!sub||!tgl)return;
+    const open=sub.classList.toggle('show');
+    tgl.classList.toggle('open',open);
+    tgl.textContent=open?'▼':'▶';
+  },
+
+  toggleRecord(rid){
+    const log=document.getElementById(rid);
+    if(!log)return;
+    log.classList.toggle('show');
   },
 
   flashMsg(msg){const el=document.getElementById('next-event-hint');if(!el)return;const o=el.textContent;el.textContent=msg;el.style.color='#6ab86a';setTimeout(()=>{el.textContent=o;el.style.color='#c08050'},2000)},
@@ -783,6 +878,19 @@ const Game={
     }
     document.getElementById('result-stats').innerHTML=statsHtml;
     document.getElementById('result-ranking').innerHTML=s.victory&&s._rank?`<span style="color:#e8c860">天下英雄榜第 ${s._rank} 名（共${s._total}人）</span>`:'';
+    // 操作记录摘要
+    const ah=s.actionHistory||[];
+    let ahHtml='';
+    if(ah.length>0){
+      const recent=ah.slice(-8).reverse();
+      ahHtml='<div class="card mb-8" style="margin-top:12px;text-align:left"><div style="font-size:13px;color:#e8c860;margin-bottom:6px;cursor:pointer" onclick="var t=this.nextElementSibling;t.style.display=t.style.display==\'none\'?\'block\':\'none\'">📜 本局操作记录 (共'+ah.length+'回合) <span style="font-size:10px;color:#a07828">展开</span></div><div style="display:none"><table class="ah-table"><thead><tr><th>回合</th><th>操作</th><th>效果</th><th>倍率</th></tr></thead><tbody>';
+      for(const a of recent){
+        const effStr=Object.entries(a.effects).map(([k,v])=>k+(v>=0?'+':'')+v).join(' ');
+        ahHtml+=`<tr><td>${a.turn}</td><td>${a.action}${a.atWar?' ⚔':''}</td><td>${effStr}</td><td>×${a.mult}</td></tr>`;
+      }
+      ahHtml+='</tbody></table></div></div>';
+    }
+    document.getElementById('result-ranking').insertAdjacentHTML('afterend',ahHtml);
   }
 };
 

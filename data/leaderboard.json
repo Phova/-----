@@ -18,5 +18,526 @@
       "M": 100
     },
     "completedAt": 1780061193631
+  },
+  {
+    "id": "mproo233lxmz",
+    "name": "秦十三世",
+    "turns": 115,
+    "conquered": [
+      "chu",
+      "qi",
+      "yan",
+      "han",
+      "wei",
+      "zhao"
+    ],
+    "finalStats": {
+      "稳定": 100,
+      "财政": 75,
+      "威望": 86,
+      "兵力": 82
+    },
+    "completedAt": 1780105303310
+  },
+  {
+    "id": "mprs0khnvqec",
+    "name": "禾惠",
+    "turns": 125,
+    "conquered": [
+      "chu",
+      "wei",
+      "han",
+      "qi",
+      "zhao",
+      "yan"
+    ],
+    "finalStats": {
+      "稳定": 79,
+      "财政": 68,
+      "威望": 100,
+      "兵力": 42
+    },
+    "completedAt": 1780110991224
+  },
+  {
+    "id": "mprw09530z1q",
+    "name": "秦3",
+    "turns": 126,
+    "conquered": [
+      "yan",
+      "wei",
+      "han",
+      "qi",
+      "zhao",
+      "chu"
+    ],
+    "finalStats": {
+      "稳定": 80,
+      "财政": 64,
+      "威望": 100,
+      "兵力": 26
+    },
+    "completedAt": 1780117696367
+  },
+  {
+    "id": "mprob9geil8z",
+    "name": "秦十一世",
+    "turns": 132,
+    "conquered": [
+      "yan",
+      "qi",
+      "han",
+      "wei",
+      "zhao",
+      "chu"
+    ],
+    "finalStats": {
+      "稳定": 72,
+      "财政": 54,
+      "威望": 100,
+      "兵力": 32
+    },
+    "completedAt": 1780104782708
+  },
+  {
+    "id": "mprvv25eb3hi",
+    "name": "AQ_1",
+    "turns": 134,
+    "conquered": [
+      "han",
+      "yan",
+      "wei",
+      "qi",
+      "zhao",
+      "chu"
+    ],
+    "finalStats": {
+      "稳定": 85,
+      "财政": 61,
+      "威望": 100,
+      "兵力": 22
+    },
+    "completedAt": 1780117279675
+  },
+  {
+    "id": "mpr43vr3h4a9",
+    "name": "楼下是gay",
+    "turns": 135,
+    "conquered": [
+      "yan",
+      "qi",
+      "han",
+      "zhao",
+      "chu",
+      "wei"
+    ],
+    "finalStats": {
+      "稳定": 80,
+      "财政": 68,
+      "威望": 100,
+      "兵力": 64
+    },
+    "completedAt": 1780070841805
+  },
+  {
+    "id": "mpr5a5kg87wf",
+    "name": "孙笑川",
+    "turns": 139,
+    "conquered": [
+      "yan",
+      "han",
+      "zhao",
+      "qi",
+      "wei",
+      "chu"
+    ],
+    "finalStats": {
+      "稳定": 70,
+      "财政": 38,
+      "威望": 100,
+      "兵力": 74
+    },
+    "completedAt": 1780072833606
+  },
+  {
+    "id": "mpr2gys6zw5g",
+    "name": "别叫我秦始皇",
+    "turns": 145,
+    "conquered": [
+      "han",
+      "zhao",
+      "yan",
+      "wei",
+      "chu",
+      "qi"
+    ],
+    "finalStats": {
+      "稳定": 100,
+      "财政": 100,
+      "威望": 76,
+      "兵力": 25
+    },
+    "completedAt": 1780068242990
+  },
+  {
+    "id": "mpr3qluo9hw3",
+    "name": "楼上是gay",
+    "turns": 145,
+    "conquered": [
+      "han",
+      "yan",
+      "wei",
+      "zhao",
+      "qi",
+      "chu"
+    ],
+    "finalStats": {
+      "稳定": 94,
+      "财政": 63,
+      "威望": 79,
+      "兵力": 82
+    },
+    "completedAt": 1780070321980
+  },
+  {
+    "id": "mprn2cf3ksfl",
+    "name": "秦二世",
+    "turns": 145,
+    "conquered": [
+      "han",
+      "wei",
+      "zhao",
+      "yan",
+      "qi",
+      "chu"
+    ],
+    "finalStats": {
+      "稳定": 99,
+      "财政": 92,
+      "威望": 75,
+      "兵力": 95
+    },
+    "completedAt": 1780103013002
+  },
+  {
+    "id": "mprvwmu5x601",
+    "name": "5",
+    "turns": 145,
+    "conquered": [
+      "han",
+      "yan",
+      "zhao",
+      "wei",
+      "qi",
+      "chu"
+    ],
+    "finalStats": {
+      "稳定": 77,
+      "财政": 54,
+      "威望": 95,
+      "兵力": 64
+    },
+    "completedAt": 1780117732904
+  },
+  {
+    "id": "mpr3b9lesqsj",
+    "name": "🇹🇼",
+    "turns": 148,
+    "conquered": [
+      "han",
+      "yan",
+      "zhao",
+      "wei",
+      "chu",
+      "qi"
+    ],
+    "finalStats": {
+      "稳定": 89,
+      "财政": 52,
+      "威望": 100,
+      "兵力": 68
+    },
+    "completedAt": 1780069588126
+  },
+  {
+    "id": "mpr3eq4f8ott",
+    "name": "1",
+    "turns": 148,
+    "conquered": [
+      "han",
+      "yan",
+      "wei",
+      "zhao",
+      "qi",
+      "chu"
+    ],
+    "finalStats": {
+      "稳定": 86,
+      "财政": 63,
+      "威望": 100,
+      "兵力": 81
+    },
+    "completedAt": 1780069646629
+  },
+  {
+    "id": "mprvupplzhhx",
+    "name": "？？？",
+    "turns": 149,
+    "conquered": [
+      "han",
+      "zhao",
+      "yan",
+      "wei",
+      "chu",
+      "qi"
+    ],
+    "finalStats": {
+      "稳定": 76,
+      "财政": 41,
+      "威望": 100,
+      "兵力": 49
+    },
+    "actionHistory": [],
+    "completedAt": 1780118225393
+  },
+  {
+    "id": "mpru6d9smfih",
+    "name": "螈八世",
+    "turns": 150,
+    "conquered": [
+      "han",
+      "wei",
+      "yan",
+      "zhao",
+      "qi",
+      "chu"
+    ],
+    "finalStats": {
+      "稳定": 81,
+      "财政": 47,
+      "威望": 95,
+      "兵力": 34
+    },
+    "completedAt": 1780114646046
+  },
+  {
+    "id": "mpr5nne62wbi",
+    "name": "电棍otto",
+    "turns": 151,
+    "conquered": [
+      "yan",
+      "han",
+      "zhao",
+      "wei",
+      "chu",
+      "qi"
+    ],
+    "finalStats": {
+      "稳定": 87,
+      "财政": 67,
+      "威望": 86,
+      "兵力": 72
+    },
+    "completedAt": 1780073513684
+  },
+  {
+    "id": "mprubm0qc51d",
+    "name": "螈九世",
+    "turns": 151,
+    "conquered": [
+      "han",
+      "zhao",
+      "chu",
+      "wei",
+      "qi",
+      "yan"
+    ],
+    "finalStats": {
+      "稳定": 100,
+      "财政": 71,
+      "威望": 89,
+      "兵力": 55
+    },
+    "completedAt": 1780114835071
+  },
+  {
+    "id": "mpr4xoapa9xp",
+    "name": "zmjjkk",
+    "turns": 153,
+    "conquered": [
+      "han",
+      "qi",
+      "zhao",
+      "chu",
+      "wei",
+      "yan"
+    ],
+    "finalStats": {
+      "稳定": 93,
+      "财政": 78,
+      "威望": 89,
+      "兵力": 72
+    },
+    "completedAt": 1780072287167
+  },
+  {
+    "id": "mpr2khv3xvy2",
+    "name": "神",
+    "turns": 157,
+    "conquered": [
+      "han",
+      "zhao",
+      "wei",
+      "chu",
+      "yan",
+      "qi"
+    ],
+    "finalStats": {
+      "稳定": 95,
+      "财政": 89,
+      "威望": 82,
+      "兵力": 99
+    },
+    "completedAt": 1780068242360
+  },
+  {
+    "id": "mpr2tvofb6mw",
+    "name": "滚木",
+    "turns": 157,
+    "conquered": [
+      "han",
+      "zhao",
+      "wei",
+      "chu",
+      "yan",
+      "qi"
+    ],
+    "finalStats": {
+      "稳定": 100,
+      "财政": 81,
+      "威望": 92,
+      "兵力": 85
+    },
+    "completedAt": 1780068947989
+  },
+  {
+    "id": "mpr3dqknexq6",
+    "name": "淮卿",
+    "turns": 157,
+    "conquered": [
+      "han",
+      "yan",
+      "zhao",
+      "wei",
+      "chu",
+      "qi"
+    ],
+    "finalStats": {
+      "稳定": 100,
+      "财政": 58,
+      "威望": 100,
+      "兵力": 90
+    },
+    "completedAt": 1780069615908
+  },
+  {
+    "id": "mpr3nbi95ns4",
+    "name": "还真是",
+    "turns": 157,
+    "conquered": [
+      "han",
+      "zhao",
+      "wei",
+      "chu",
+      "yan",
+      "qi"
+    ],
+    "finalStats": {
+      "稳定": 100,
+      "财政": 96,
+      "威望": 99,
+      "兵力": 97
+    },
+    "completedAt": 1780070056679
+  },
+  {
+    "id": "mprpbru8sa6o",
+    "name": "秦十七世",
+    "turns": 157,
+    "conquered": [
+      "han",
+      "zhao",
+      "wei",
+      "chu",
+      "yan",
+      "qi"
+    ],
+    "finalStats": {
+      "稳定": 100,
+      "财政": 88,
+      "威望": 100,
+      "兵力": 94
+    },
+    "completedAt": 1780106393974
+  },
+  {
+    "id": "mpruscwzsxxh",
+    "name": "螈九世",
+    "turns": 157,
+    "conquered": [
+      "han",
+      "zhao",
+      "wei",
+      "chu",
+      "yan",
+      "qi"
+    ],
+    "finalStats": {
+      "稳定": 100,
+      "财政": 97,
+      "威望": 97,
+      "兵力": 98
+    },
+    "completedAt": 1780115613987
+  },
+  {
+    "id": "mprsp6wuqj8g",
+    "name": "秦始皇",
+    "turns": 158,
+    "conquered": [
+      "han",
+      "zhao",
+      "yan",
+      "wei",
+      "chu",
+      "qi"
+    ],
+    "finalStats": {
+      "稳定": 100,
+      "财政": 91,
+      "威望": 98,
+      "兵力": 88
+    },
+    "completedAt": 1780112888012
+  },
+  {
+    "id": "mpr4v2gmzwif",
+    "name": "xyf",
+    "turns": 160,
+    "conquered": [
+      "han",
+      "wei",
+      "zhao",
+      "yan",
+      "chu",
+      "qi"
+    ],
+    "finalStats": {
+      "稳定": 100,
+      "财政": 92,
+      "威望": 100,
+      "兵力": 40
+    },
+    "completedAt": 1780072806272
   }
 ]

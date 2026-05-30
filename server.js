@@ -25,7 +25,7 @@ function writeJSON(filepath, data) {
 
 // === 提交排行榜 ===
 app.post('/api/leaderboard', (req, res) => {
-  const { id, name, turns, conquered, finalStats } = req.body;
+  const { id, name, turns, conquered, finalStats, actionHistory } = req.body;
   if (!name || turns == null) return res.status(400).json({ error: '数据不完整' });
 
   const lb = readJSON(LEADERBOARD_FILE) || [];
@@ -33,7 +33,7 @@ app.post('/api/leaderboard', (req, res) => {
   // 防重复提交
   if (lb.find(e => e.id === id)) return res.json({ rank: lb.findIndex(e => e.id === id) + 1, total: lb.length });
 
-  lb.push({ id, name, turns, conquered, finalStats, completedAt: Date.now() });
+  lb.push({ id, name, turns, conquered, finalStats, actionHistory: actionHistory || [], completedAt: Date.now() });
 
   // 回合升序 → 提交时间升序
   lb.sort((a, b) => {
